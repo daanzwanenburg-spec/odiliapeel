@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "lijst": {
+      ".read": "auth != null",
+      "$u": {
+        ".write": "auth != null && auth.uid === $u",
+        ".validate": "newData.hasChildren(['naam', 'punten', 't']) && newData.child('naam').isString() && newData.child('naam').val().length <= 16 && newData.child('punten').isNumber() && newData.child('t').isNumber()"
+      }
+    },
+    "dorp": {
+      "$u": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $u",
+        ".validate": "newData.isString() && newData.val().length < 100000"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Odiliapeel, het spel</title>
+<meta name="claude:search" content="Nederlandstalig bouwspel over het dorp Odiliapeel, een dorpssimulatie in de stijl van De Sims met een isometrische kaart. Je begint op een lege kavel, teelt aardappelen en bieten, haalt spullen bij bekende dorpsgenoten en bedrijven, beleeft grappige gebeurtenissen en een varkensrace, en bouwt een compleet dorp. Je richt ook je eigen huis van binnen in.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta property="og:title" content="Odiliapeel, het spel"><meta property="og:description" content="Bouw je dorp. Help, het zijn bekenden!"><meta property="og:image" content="https://daanzwanenburg-spec.github.io/odiliapeel/icoon.png"><meta property="og:url" content="https://daanzwanenburg-spec.github.io/odiliapeel/">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1f5a40">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icoon.png"><link rel="apple-touch-icon" href="icoon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="stijl.css"></head>
+<body class="intro">
+<canvas id="kaart" aria-label="Kaart van je dorp"></canvas>
+
+<form id="start">
+  <h1>Odiliapeel<span>Bouw je dorp. Help, het zijn bekenden!</span></h1>
+  <div class="paneel">
+    <button type="button" id="verder" data-a="verder" hidden></button>
+    <div class="ik"><div id="ikkop"></div><div><label for="naam">Hoe heet je?</label><input id="naam" maxlength="16" autocomplete="off" placeholder="Je naam"><small id="naamfout" class="let" hidden>Vul eerst je naam in.</small></div></div>
+    <div class="keus"><span>Kapsel</span><div id="k-stijl"></div></div>
+    <div class="keus"><span>Haar</span><div id="k-haar"></div></div>
+    <div class="keus"><span>Shirt</span><div id="k-shirt"></div></div>
+    <button id="begin">Begin met bouwen</button>
+  </div>
+</form>
+
+<header id="top"><strong id="dorp"></strong>
+  <div class="tellers"><span title="Geld"><i data-ic="eur"></i><b id="b-eur"></b></span><span title="Inwoners"><i data-ic="mens"></i><b id="b-mens"></b></span><span title="Sfeer"><i data-ic="sfeer"></i><b id="b-sfeer"></b></span><span title="Opslag"><i data-ic="doos"></i><b id="b-doos"></b></span></div>
+  <button id="taak" data-a="blad:taken"><span id="taakkop"></span><span id="taaktxt"></span><b id="taaktel"></b></button>
+</header>
+<div id="snel"><button id="f-event" data-a="blad:event" hidden></button><button id="f-oogst" data-a="oogst:alle" hidden><i data-ic="aard"></i><span></span></button><button id="f-innen" data-a="innen" hidden><i data-ic="eur"></i><span></span></button></div>
+<nav id="menu">
+  <button data-a="blad:bouwen"><i data-ic="hamer"></i><span id="n-bouw">Bouwen</span></button>
+  <button data-a="blad:mensen"><i data-ic="mens"></i><span>Mensen</span></button>
+  <button data-a="blad:taken"><i data-ic="lijst"></i><span>Opdrachten</span><b id="orders" hidden></b></button>
+  <button data-a="blad:opslag"><i data-ic="doos"></i><span>Opslag</span></button>
+  <button id="huisknop" data-a="blad:eigen" hidden><i data-ic="deur"></i><span id="n-huis">Binnen</span></button>
+  <button data-a="blad:meer"><i data-ic="meer"></i><span>Meer</span></button>
+</nav>
+<div id="bouwbalk"><div><strong id="bouwnaam"></strong><small id="bouwtip"></small></div><div class="duo"><button data-a="draai" id="bdraai" class="licht">Draai</button><button data-a="dicht" class="licht">Klaar</button><button data-a="zet" id="bzet">Plaatsen</button></div></div>
+<section id="blad" role="dialog" aria-labelledby="bladkop" hidden><div class="titel"><h2 id="bladkop" tabindex="-1"></h2><button data-a="sluit" class="x" aria-label="Sluiten"><i data-ic="kruis"></i></button></div><div id="inhoud"></div></section>
+<button id="vriendknop" data-a="vrienden" hidden>Vrienden</button>
+<div id="bezoekbalk"><strong id="bezoeknaam"></strong><div class="duo"><button data-a="gluur" id="bezoekin" class="licht"></button><button data-a="naarhuis">Naar huis</button></div></div>
+<div id="meld" role="status" hidden></div>
+<script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/instellingen.js"></script><script src="js/game.js"></script><script src="js/samen.js"></script>
+</body></html>
