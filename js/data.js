@@ -1,17 +1,17 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 2;
+const VERSIE = 3;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
 // kijk: hoe iemand eruitziet (h=huid, k=haarkleur, s=haarstijl 0-3, pet, baard, bril, shirt)
 const MENSEN = {
-  william: { naam: 'William Tielemans', kort: 'William', wat: 'Bieten en aardappelen', vanaf: 0, kleur: '#c98a2b',
+  william: { naam: 'William Tielemans', kort: 'William', wat: 'Bieten en aardappelen', vanaf: 0, kleur: '#c98a2b', roept: 1,
     kijk: { h: '#f0c29b', k: '#7a4a24', s: 1, shirt: '#c98a2b', pet: '#3f6b3a' },
     zegt: ['Die bieten worden niet vanzelf gerooid!', 'Ik heb al een halve hectare gedaan voordat jij je sokken aanhad.', 'Bieten praten niet terug. Daarom kan ik er zo goed mee.', 'Vakantie? Dat is voor mensen zonder bieten.', 'Kijk nou, wat een knoeperd. En die biet mag er ook wezen.'] },
   grobouw: { naam: 'Grobouw', kort: 'Grobouw', wat: 'Alle bouwmaterialen', vanaf: 4, kleur: '#2f6fae',
     kijk: { h: '#e8b48c', k: '#2d2420', s: 0, shirt: '#2f6fae', pet: '#f4c430' },
     zegt: ['Meet twee keer, zaag één keer, kom drie keer terug.', 'Hout genoeg. Alleen niet voor je kop, hoop ik.', "Je zegt 'een paar plankjes' en dan sta je hier met een aanhanger.", 'Wij hebben alles. Behalve wat je vergeten bent op te schrijven.', 'Dakpannen? Die vliegen hier de deur uit. Vooral met windkracht 9.'] },
-  herman: { naam: 'Herman Straatman', kort: 'Herman', wat: 'Bouwt je huizen', vanaf: 4, kleur: '#b8402a',
+  herman: { naam: 'Herman Straatman', kort: 'Herman', wat: 'Bouwt je huizen', vanaf: 4, kleur: '#b8402a', roept: 1,
     kijk: { h: '#f2c7a4', k: '#8d8d8d', s: 1, shirt: '#b8402a', bril: 1 },
     zegt: ['Hebben jullie ook dorst?', 'Waterpas is een mening.', 'Eerst wat drinken, dan de fundering. Of andersom, dat maakt niet uit.', 'Scheef? Nee hoor, de rest van het dorp staat scheef.', 'Ik zie een muur en ik krijg dorst. Raar is dat, hè?'] },
   walter: { naam: 'Walter van Roosmalen', kort: 'Walter', wat: 'Putten en water in huis', vanaf: 6, kleur: '#2a93a8',
@@ -50,32 +50,61 @@ const MENSEN = {
   gijs: { naam: 'Gijs Bruisten', kort: 'Gijs', wat: 'Organiseert de varkensrace', vanaf: 8, kleur: '#3b5fc0',
     kijk: { h: '#e8b48c', k: '#d9a441', s: 1, shirt: '#3b5fc0' },
     zegt: ['Ik heb een gouden tip. Van een varken.', 'Karbonaadje is in vorm. Letterlijk.', 'De baan is droog, de varkens niet.', 'Verliezen bestaat niet. Je geeft het geld alleen aan mij.', 'Vorige keer won er een schaap. Niemand die het zag.'] },
+  ton: { naam: 'Ton van Buel', kort: 'Ton', wat: 'Coop, voor al je boodschappen', vanaf: 29, kleur: '#e8641b', roept: 1,
+    kijk: { h: '#f2c7a4', k: '#6b4a30', s: 1, shirt: '#e8641b', bril: 1 },
+    zegt: ['#hendig', 'Twee halen, drie betalen. O wacht, andersom. #hendig', 'De kar met het piepende wiel? Die is speciaal voor jou.', 'Een zak om je boodschappen in te doen, met boodschappen erin. #hendig', 'Bonnetje mee? Dan weet je thuis nog waar je geld is.'] },
+  marijn: { naam: 'Marijn van de Akker', kort: 'Marijn', wat: 'Auto Service De Peel', vanaf: 31, kleur: '#2b4c7e',
+    kijk: { h: '#efbf98', k: '#3a2a1c', s: 2, shirt: '#2b4c7e', pet: '#2b2f36' },
+    zegt: ['Dat geluidje hoort zo. Dat andere geluidje niet.', 'Hij is weer als nieuw. Er lagen alleen nog vier boutjes.', 'Zet de radio harder, dan hoor je de motor niet meer.', 'Ik kijk er even naar. Dat kost niks. Eraan zitten wel.', 'APK? Dat staat voor Alles Piept en Kraakt.'] },
+  knoeris: { naam: 'De Knoeris Hoeve', kort: 'Knoeris', wat: 'Vlees, en veel ook', vanaf: 33, kleur: '#a3322b', roept: 1,
+    kijk: { h: '#f0b896', k: '#8a4a24', s: 1, shirt: '#fff6e6', pet: '#ffffff', baard: 1 },
+    zegt: ['Gij het honger! Gij kunt wel 10 stukken vlees op!', 'Een ons? Zo klein kan ik niet snijden.', 'Mag het een kilootje meer zijn? Te laat, het ligt er al op.', 'Groente is wat mijn eten eet.', 'Tien stukken is het voorgerecht.'] },
+  poetje: { naam: 'Poetje', kort: 'Poetje', wat: 'Stookt graag een fikkie', vanaf: 35, kleur: '#d9541e',
+    kijk: { h: '#eab48f', k: '#c9742c', s: 3, shirt: '#d9541e' },
+    zegt: ['Fikkie stoken?', 'Koud is het pas als het hout op is.', 'Ik heb marshmallows. En hout. Veel hout.', 'Een kampvuur is gewoon televisie met warmte.', 'Ruik je dat? Gezelligheid.'] },
+  bartjans: { naam: 'Bart Jans', kort: 'Bart Jans', wat: 'Balletje-balletje, met praatjes', vanaf: 37, kleur: '#5b3f8c',
+    kijk: { h: '#f0c29b', k: '#2d2420', s: 2, shirt: '#5b3f8c' },
+    zegt: ['Voor jou een speciaal prijsje. Speciaal hoog.', 'Kijk goed naar het balletje. Nee, het ándere balletje.', 'Ik ben iedereen te slim af. Behalve mezelf, dat gaat vaak mis.', 'Gisteren heb ik mijn eigen fiets gekocht. Goeie deal!', 'Dit is de laatste. Daar in die doos liggen er nog veertig.'] },
 };
 // Voorraad: v = inkoopprijs, door = leverancier, verkoop = opbrengst bij William
 const MAT = {
   aard: { naam: 'Aardappelen', verkoop: 3, waarde: 3 }, biet: { naam: 'Bieten', verkoop: 6, waarde: 6 },
   hout: { naam: 'Hout', v: 6, waarde: 6, door: ['grobouw'] }, steen: { naam: 'Bakstenen', v: 8, waarde: 8, door: ['grobouw'] },
   pan: { naam: 'Dakpannen', v: 7, waarde: 7, door: ['grobouw'] }, specie: { naam: 'Metselspecie', v: 6, waarde: 6, door: ['roy'] },
-  lijm: { naam: 'Lijm', v: 9, waarde: 9, door: ['roy'] }, vlees: { naam: 'Varkensvlees', v: 14, waarde: 14, door: ['geert', 'bart'] },
+  lijm: { naam: 'Lijm', v: 9, waarde: 9, door: ['roy'] }, vlees: { naam: 'Varkensvlees', v: 14, waarde: 14, door: ['geert', 'bart', 'knoeris'] },
+  boods: { naam: 'Boodschappen', v: 12, waarde: 12, door: ['ton'] },
 };
 const GEWAS = { aard: { zaad: 2, oogst: 3, tijd: 36 }, biet: { zaad: 5, oogst: 4, tijd: 90 } }; // met water 2x zo snel
 const BIG = { prijs: 30, voer: 2, tijd: 60, basis: 78 };
 // Plaatsbare dingen. m: 'buiten' of 'binnen', w/d in tegels, h hoogte, t = vanaf opdracht
 const DING = {
   akker: { naam: 'Akker', door: 'william', m: 'buiten', w: 1, d: 1, h: .4, kost: { eur: 5 }, reeks: 1, uit: 'Hier poot je aardappelen of bieten.' },
-  huisje: { naam: 'Houten huisje', door: 'herman', m: 'buiten', w: 2, d: 2, h: 1.9, kost: { eur: 60, hout: 8, pan: 4 }, wonen: 2, huur: 20, uit: 'Het eerste is van jou. Elk volgend huisje geeft plek aan 2 bewoners.' },
-  steenhuis: { naam: 'Stenen huis', door: 'herman', t: 12, m: 'buiten', w: 2, d: 2, h: 2.3, kost: { eur: 150, steen: 12, specie: 5, pan: 6, lijm: 2 }, wonen: 3, huur: 36, uit: 'Plek voor 3 bewoners.' },
-  boerderij: { naam: 'Langgevelboerderij', door: 'herman', t: 19, m: 'buiten', w: 4, d: 2, h: 2.2, kost: { eur: 500, hout: 12, steen: 20, specie: 10, pan: 12, lijm: 4 }, wonen: 5, huur: 70, uit: 'Echt Brabants. Plek voor 5 bewoners.' },
-  stal: { naam: 'Varkensstal', door: 'herman', t: 14, m: 'buiten', w: 3, d: 2, h: 1.4, kost: { eur: 90, hout: 10, steen: 4 }, uit: 'Ruimte voor 4 varkens.' },
+  huisje: { groei: 1, etage: '#c98f55', naam: 'Houten huisje', door: 'herman', m: 'buiten', w: 2, d: 2, h: 1.9, kost: { eur: 60, hout: 8, pan: 4 }, wonen: 2, huur: 20, uit: 'Het eerste is van jou. Elk volgend huisje geeft plek aan 2 bewoners.' },
+  steenhuis: { groei: 1, etage: '#b5573c', naam: 'Stenen huis', door: 'herman', t: 12, m: 'buiten', w: 2, d: 2, h: 2.3, kost: { eur: 150, steen: 12, specie: 5, pan: 6, lijm: 2 }, wonen: 3, huur: 36, uit: 'Plek voor 3 bewoners.' },
+  boerderij: { groei: 1, etage: '#a9503a', naam: 'Langgevelboerderij', door: 'herman', t: 19, m: 'buiten', w: 4, d: 2, h: 2.2, kost: { eur: 500, hout: 12, steen: 20, specie: 10, pan: 12, lijm: 4 }, wonen: 5, huur: 70, uit: 'Echt Brabants. Plek voor 5 bewoners.' },
+  stal: { groei: 1, naam: 'Varkensstal', door: 'herman', t: 14, m: 'buiten', w: 3, d: 2, h: 1.4, kost: { eur: 90, hout: 10, steen: 4 }, uit: 'Ruimte voor 4 varkens.' },
   tent: { naam: 'Feesttent', door: 'herman', t: 19, m: 'buiten', w: 3, d: 2, h: 1.6, kost: { eur: 300, hout: 10, lijm: 2 }, sfeer: 5, uit: 'Geef een dorpsfeest met friet en vlees.' },
-  winkel: { naam: 'Dorpswinkel', door: 'herman', t: 21, m: 'buiten', w: 2, d: 2, h: 1.8, kost: { eur: 600, steen: 15, specie: 6, pan: 6 }, huur: 60, sfeer: 5, uit: 'Levert vaste inkomsten op.' },
-  cafe: { naam: 'Dorpscafé', door: 'herman', t: 23, m: 'buiten', w: 3, d: 2, h: 2.1, kost: { eur: 900, steen: 20, hout: 10, specie: 8, pan: 10 }, huur: 90, sfeer: 10, uit: 'Waar het dorp bij elkaar komt.' },
+  winkel: { groei: 1, etage: '#e9d9b8', naam: 'Dorpswinkel', door: 'herman', t: 21, m: 'buiten', w: 2, d: 2, h: 1.8, kost: { eur: 600, steen: 15, specie: 6, pan: 6 }, huur: 60, sfeer: 5, uit: 'Levert vaste inkomsten op.' },
+  cafe: { groei: 1, etage: '#7d3b2c', naam: 'Dorpscafé', door: 'herman', t: 23, m: 'buiten', w: 3, d: 2, h: 2.1, kost: { eur: 900, steen: 20, hout: 10, specie: 8, pan: 10 }, huur: 90, sfeer: 10, uit: 'Waar het dorp bij elkaar komt.' },
   speeltuin: { naam: 'Speeltuin', door: 'herman', t: 23, m: 'buiten', w: 2, d: 2, h: 1.2, kost: { eur: 250, hout: 10, lijm: 3 }, sfeer: 15, uit: 'Goed voor de sfeer.' },
   voetbal: { naam: 'Voetbalveld', door: 'herman', t: 26, m: 'buiten', w: 4, d: 3, h: .5, kost: { eur: 700, hout: 12 }, sfeer: 25, uit: 'Op zondag staat iedereen langs de lijn.' },
   kerk: { naam: 'Dorpskerk', door: 'herman', t: 27, m: 'buiten', w: 2, d: 4, h: 4.6, vast: 1, kost: { eur: 2000, steen: 40, specie: 20, pan: 20, hout: 15, lijm: 8 }, sfeer: 50, uit: 'Het hart van het dorp.' },
-  friettent: { naam: 'Friettent van Hennie', door: 'hennie', m: 'buiten', w: 2, d: 1, h: 2, vast: 1, kost: { eur: 200, hout: 8 }, huur: 40, sfeer: 6, uit: 'Hennie betaalt daarna € 7 per aardappel.' },
+  friettent: { groei: 1, naam: 'Friettent van Hennie', door: 'hennie', m: 'buiten', w: 2, d: 1, h: 2, vast: 1, kost: { eur: 200, hout: 8 }, huur: 40, sfeer: 6, uit: 'Hennie betaalt daarna € 7 per aardappel.' },
   put: { naam: 'Waterput', door: 'walter', m: 'buiten', w: 1, d: 1, h: 1.1, kost: { eur: 90 }, uit: 'Water voor 4 huizen. Je gewassen groeien twee keer zo snel.' },
-  container: { naam: 'Opslagcontainer', door: 'topslag', m: 'buiten', w: 2, d: 1, h: 1, vast: 1, kost: { eur: 120 }, opslag: 50, uit: '50 extra plekken voor je spullen.' },
+  container: { groei: 1, naam: 'Opslagcontainer', door: 'topslag', m: 'buiten', w: 2, d: 1, h: 1, vast: 1, kost: { eur: 120 }, opslag: 50, uit: '50 extra plekken voor je spullen.' },
+  coop: { groei: 1, etage: '#f3ede0', naam: 'Coop van Ton', door: 'ton', m: 'buiten', w: 3, d: 2, h: 1.7, vast: 1, kost: { eur: 6000, steen: 25, hout: 10, specie: 10 }, huur: 110, sfeer: 8, uit: '#hendig, een supermarkt om de hoek.' },
+  garage: { groei: 1, etage: '#dfe5ea', naam: 'Auto Service De Peel', door: 'marijn', m: 'buiten', w: 3, d: 2, h: 1.7, vast: 1, kost: { eur: 9000, steen: 25, hout: 5, specie: 10, lijm: 5 }, huur: 130, sfeer: 5, uit: 'Marijn kan daarna je verbouwingen opvoeren.' },
+  knoeris: { groei: 1, etage: '#8f5a3c', naam: 'De Knoeris Hoeve', door: 'knoeris', m: 'buiten', w: 3, d: 2, h: 2.2, vast: 1, kost: { eur: 14000, hout: 25, steen: 15, pan: 15 }, huur: 170, sfeer: 8, uit: 'Vlees per kruiwagen.' },
+  kraam: { groei: 1, naam: 'Kraam van Bart Jans', door: 'bartjans', m: 'buiten', w: 2, d: 1, h: 1.4, kost: { eur: 11000, hout: 20 }, huur: 120, sfeer: 5, uit: 'Alles moet weg. Bart het eerst.' },
+  vuurkorf: { naam: 'Vuurkorf', door: 'poetje', m: 'buiten', w: 1, d: 1, h: .8, kost: { eur: 400, hout: 5 }, sfeer: 5, uit: 'Warm, gezellig en onder toezicht.' },
+  brandweer: { naam: 'Brandweerkazerne', door: 'poetje', t: 42, m: 'buiten', w: 3, d: 2, h: 2.4, vast: 1, kost: { eur: 25000, steen: 35, specie: 15, pan: 10 }, sfeer: 25, uit: 'Op aanraden van iedereen die Poetje kent.' },
+  camping: { groei: 1, naam: 'Camping De Natte Sok', door: 'tieneke', t: 43, m: 'buiten', w: 3, d: 3, h: 1, kost: { eur: 45000, hout: 30, boods: 15 }, huur: 220, sfeer: 15, uit: 'Tieneke houdt vanaf hier alles in de gaten.' },
+  kermis: { groei: 1, naam: 'Peelse kermis', door: 'gijs', t: 47, m: 'buiten', w: 4, d: 3, h: 3.4, kost: { eur: 110000, hout: 40, lijm: 15, boods: 20 }, huur: 340, sfeer: 40, uit: 'Met reuzenrad en suikerspinnen.' },
+  brouwerij: { groei: 1, naam: 'Brouwerij De Dorst', door: 'herman', t: 50, m: 'buiten', w: 3, d: 2, h: 2.6, vast: 1, kost: { eur: 200000, steen: 40, specie: 20, hout: 20, pan: 15 }, huur: 460, sfeer: 20, uit: 'Hebben jullie ook dorst? Nu is het een bedrijf.' },
+  vliegveld: { groei: 1, naam: 'Vliegveldje', door: 'wassenberg', t: 54, m: 'buiten', w: 5, d: 3, h: 1.6, vast: 1, kost: { eur: 400000, steen: 50, specie: 25, hout: 20 }, huur: 600, sfeer: 30, uit: 'In Volkel zijn ze er nog stil van.' },
+  goudbiet: { naam: 'De Gouden Biet', door: 'william', t: 58, m: 'buiten', w: 2, d: 2, h: 3.2, kost: { eur: 800000, steen: 50, specie: 25, lijm: 15, biet: 20 }, sfeer: 120, uit: 'Niet vanzelf gerooid.' },
+  fontein: { naam: 'Fontein', door: 'walter', t: 41, m: 'buiten', w: 2, d: 2, h: 1.3, kost: { eur: 6000, steen: 15, specie: 8 }, sfeer: 25, uit: 'Een put met verbeelding.' },
+  kabouter: { naam: 'Tuinkabouter', door: 'zwaan', t: 29, m: 'buiten', w: 1, d: 1, h: .8, kost: { eur: 250 }, sfeer: 5, reeks: 1, uit: 'Kijkt altijd jouw kant op.' },
   klinker: { naam: 'Rode klinkers', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Klassieke straat.' },
   tegel: { naam: 'Grijze tegels', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Strakke stoep of plein.' },
   grind: { naam: 'Grind', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 3 }, sfeer: .3, reeks: 1, uit: 'Voor een knerpende oprit.' },
@@ -98,12 +127,17 @@ const DING = {
   bed: { naam: 'Bed', door: 'zwaan', m: 'binnen', w: 2, d: 3, h: .8, kost: { eur: 80 }, gez: 8, uit: '' },
   keuken: { naam: 'Keuken met kraan', door: 'walter', m: 'binnen', water: 1, w: 3, d: 1, h: 1, kost: { eur: 110 }, gez: 9, uit: 'Water in huis. Je hebt wel een put nodig.' },
   bad: { naam: 'Ligbad', door: 'walter', m: 'binnen', water: 1, w: 2, d: 1, h: .6, kost: { eur: 130 }, gez: 10, uit: 'Water in huis. Je hebt wel een put nodig.' },
+  bar: { naam: 'Bar met tap', door: 'herman', t: 30, m: 'binnen', w: 2, d: 1, h: 1.1, kost: { eur: 2500, hout: 10 }, gez: 14, uit: 'Voor als er iemand dorst heeft.' },
+  jacuzzi: { naam: 'Jacuzzi', door: 'walter', t: 33, m: 'binnen', water: 1, w: 2, d: 2, h: .7, kost: { eur: 6000 }, gez: 22, uit: 'Een put, maar dan met bubbels.' },
   haard: { naam: 'Gemetselde haard', door: 'roy', m: 'binnen', w: 2, d: 1, h: 2, kost: { eur: 80, steen: 6, specie: 3, lijm: 1 }, gez: 12, uit: '' },
 };
-const KAMER = [6, 8, 10];
-const VERBOUW = [null, { eur: 250, steen: 10, specie: 4 }, { eur: 700, steen: 20, specie: 10, lijm: 4 }];
+const KAMER = [6, 8, 10, 12];
+const VERBOUW = [null, { eur: 250, steen: 10, specie: 4 }, { eur: 700, steen: 20, specie: 10, lijm: 4 }, { eur: 18000, steen: 40, specie: 20, lijm: 10 }];
+// Verbeteren: factor op de inkomsten, prijs (in minuten huur), bouwtijd in seconden en materiaal per stap
+const GROEI = { huur: [1, 1.6, 2.4, 3.5, 5], prijs: [40, 120, 300, 700], vast: [800, 3000, 9000, 25000], tijd: [60, 600, 2700, 9000], mat: [.5, .8, 1.1, 1.4], ploegen: 2 };
 const FASE = [ // naam, eerste opdracht, grootte van je grond
   ['Kavel', 0, 8], ['Erf', 6, 10], ['Boerderij', 10, 12], ['Straatje', 14, 14], ['Gehucht', 19, 16], ['Buurtschap', 23, 18], ['Kerkdorp', 26, 20], ['Compleet dorp', 29, 22],
+  ['Dorpskern', 35, 24], ['Stadje', 42, 26], ['Trots van de Peel', 50, 28], ['Odiliapeel City', 59, 30],
 ];
 // id nooit veranderen: daarop onthoudt het spel wat iemand al gedaan heeft.
 // Opdrachten: tel(S,I) geeft voortgang, doel is het streefgetal
@@ -138,10 +172,41 @@ const TAAK = [
   { id: 'voetbal', w: 'gijs', t: 'Leg een voetbalveld aan', z: 'We hebben elf man, twee varkens en geen talent. Het wordt ons jaar.', tel: n('zet:voetbal'), doel: 1, loon: 300 },
   { id: 'kerk', w: 'roy', t: 'Bouw de dorpskerk', z: 'Het grootste werk van mijn leven. Als Herman maar van de toren afblijft.', tel: n('zet:kerk'), doel: 1, loon: 600 },
   { id: 'bewoners-24', w: 'herman', t: 'Kom op 24 inwoners', z: 'Nog een paar en we kunnen een polonaise met een bocht.', tel: (S, I) => I.bewoners, doel: 24, loon: 1000 },
+  // Hoofdstuk 2
+  { id: 'coop', w: 'ton', t: 'Open de Coop van Ton', z: 'Een compleet dorp zonder supermarkt? Dat is niet #hendig.', tel: n('zet:coop'), doel: 1, loon: 3000 },
+  { id: 'boodschappen', w: 'ton', t: 'Haal 15 boodschappen', z: 'Vergeet je tasje niet. Je vergeet je tasje. Iedereen vergeet zijn tasje.', tel: n('koop:boods'), doel: 15, loon: 1500 },
+  { id: 'garage', w: 'marijn', t: 'Bouw Auto Service De Peel', z: 'Al die auto’s hier rammelen. Goed voor de zaken, als ik een zaak had.', tel: n('zet:garage'), doel: 1, loon: 4000 },
+  { id: 'verbeter-3', w: 'herman', t: 'Verbeter 3 gebouwen', z: 'Een verdieping erop! Tik op een gebouw en kies Verbeteren. Ik neem drinken mee.', tel: n('groei'), doel: 3, loon: 4000 },
+  { id: 'knoeris', w: 'knoeris', t: 'Bouw De Knoeris Hoeve', z: 'Gij het honger, ik zie het aan oe. Bouwen!', tel: n('zet:knoeris'), doel: 1, loon: 6000 },
+  { id: 'vreten', w: 'knoeris', t: 'Eet 10 stukken vlees op', z: 'Gij kunt wel 10 stukken vlees op! Kom maar aan tafel.', tel: n('vreten'), doel: 1, loon: 3000 },
+  { id: 'vuurkorf', w: 'poetje', t: 'Zet 2 vuurkorven neer', z: 'Fikkie stoken? In een korf, hè. Dat is de afspraak.', tel: n('zet:vuurkorf'), doel: 2, loon: 2500 },
+  { id: 'fikkie', w: 'poetje', t: 'Stook 3 fikkies', z: 'As is goed voor het land. Zie je wel, ik ben eigenlijk een boer.', tel: n('fik'), doel: 3, loon: 5000 },
+  { id: 'kraam', w: 'bartjans', t: 'Zet de kraam van Bart Jans neer', z: 'Een investering met alleen maar voordelen. De nadelen vertel ik later.', tel: n('zet:kraam'), doel: 1, loon: 6000 },
+  { id: 'balletje', w: 'bartjans', t: 'Win 2 keer met balletje-balletje', z: 'Onmogelijk! Ik weet zelf niet eens waar het balletje ligt.', tel: n('balletjewin'), doel: 2, loon: 5000 },
+  { id: 'friet-3', w: 'hennie', t: 'Friettent naar niveau 3', z: 'De rij staat tot in Volkel. Ik heb een grotere pan nodig.', tel: (S, I) => I.niv.friettent || 0, doel: 3, loon: 9000 },
+  { id: 'stal-3', w: 'geert', t: 'Varkensstal naar niveau 3', z: 'Bart en ik moeten samen in één stal. Maak hem groot. Heel groot. Met een muur.', tel: (S, I) => I.niv.stal || 0, doel: 3, loon: 9000 },
+  { id: 'fontein', w: 'walter', t: 'Bouw een fontein', z: 'Een put waar het water de verkeerde kant op gaat. Prachtig.', tel: n('zet:fontein'), doel: 1, loon: 8000 },
+  { id: 'brandweer', w: 'poetje', t: 'Bouw de brandweerkazerne', z: 'Iedereen vindt dat ik deze moet vragen. Geen idee waarom.', tel: n('zet:brandweer'), doel: 1, loon: 14000 },
+  { id: 'camping', w: 'tieneke', t: 'Open Camping De Natte Sok', z: 'Dunne tentdoeken. Je hoort er alles. Ik bedoel: wat gezellig!', tel: n('zet:camping'), doel: 1, loon: 16000 },
+  { id: 'bewoners-45', w: 'grobouw', t: 'Kom op 45 inwoners', z: 'Tip: verbeter je huizen, dan passen er meer mensen in.', tel: (S, I) => I.bewoners, doel: 45, loon: 18000 },
+  { id: 'biet-250', w: 'william', t: 'Oogst in totaal 250 bieten', z: 'Die bieten worden niet vanzelf gerooid! Ook deze niet. En die ook niet.', tel: n('oogst:biet'), doel: 250, loon: 18000 },
+  { id: 'container-3', w: 'topslag', t: 'Container naar niveau 3', z: 'Stapelen! Zolang niemand aan de onderste zit.', tel: (S, I) => I.niv.container || 0, doel: 3, loon: 15000 },
+  { id: 'kermis', w: 'gijs', t: 'Haal de kermis naar het dorp', z: 'Een reuzenrad! Dan kan ik de varkensrace van boven zien.', tel: n('zet:kermis'), doel: 1, loon: 28000 },
+  { id: 'race-5', w: 'gijs', t: 'Win 5 varkensraces', z: 'Vijf keer winnen? Daar moet ik van huilen. Alvast.', tel: n('racewin'), doel: 5, loon: 15000 },
+  { id: 'cafe-3', w: 'frenk', t: 'Dorpscafé naar niveau 3', z: 'Meer krukken. Mensen vallen er steeds af.', tel: (S, I) => I.niv.cafe || 0, doel: 3, loon: 25000 },
+  { id: 'brouwerij', w: 'herman', t: 'Bouw Brouwerij De Dorst', z: 'Hebben jullie ook dorst? Ik ga het probleem bij de bron aanpakken.', tel: n('zet:brouwerij'), doel: 1, loon: 45000 },
+  { id: 'dag-6', w: 'tieneke', t: 'Rond 6 dagopdrachten af', z: 'Ik hou het bij, hoor. Ik hou álles bij.', tel: n('dag'), doel: 6, loon: 30000 },
+  { id: 'zes-op-3', w: 'roy', t: 'Krijg 6 gebouwen op niveau 3', z: 'Steen op steen op steen op steen. Mijn rug doet mee onder protest.', tel: (S, I) => I.n3, doel: 6, loon: 35000 },
+  { id: 'sfeer-400', w: 'zwaan', t: 'Haal 400 sfeer', z: 'Meer kabouters. Altijd meer kabouters.', tel: (S, I) => Math.floor(I.sfeer), doel: 400, loon: 35000 },
+  { id: 'vliegveld', w: 'wassenberg', t: 'Leg een vliegveldje aan', z: 'Strak in het zand, zo recht als een kaars. Volkel mag komen kijken.', tel: n('zet:vliegveld'), doel: 1, loon: 60000 },
+  { id: 'niveau-5', w: 'grobouw', t: 'Krijg een gebouw op niveau 5', z: 'Zo hoog heb ik nog nooit hout naar boven zien gaan.', tel: (S, I) => I.max, doel: 5, loon: 60000 },
+  { id: 'bewoners-80', w: 'joep', t: 'Kom op 80 inwoners', z: 'Tachtig mensen! Dat zijn honderdzestig linkerlaarzen. Of zoiets.', tel: (S, I) => I.bewoners, doel: 80, loon: 70000 },
+  { id: 'opvoeren-8', w: 'marijn', t: 'Laat Marijn 8 keer opvoeren', z: 'Sneller kan altijd. Veilig is een ander verhaal.', tel: n('opvoeren'), doel: 8, loon: 50000 },
+  { id: 'goudbiet', w: 'william', t: 'Richt De Gouden Biet op', z: 'Mijn hele leven heb ik gerooid. Nu wil ik er eentje die blijft staan.', tel: n('zet:goudbiet'), doel: 1, loon: 150000 },
 ];
 // Volgorde van de opdrachten in versie 1. Nooit aanpassen: zo weet het spel waar oude dorpen gebleven waren.
 const TAAK_V1 = ['akkers', 'poot', 'oogst-aard', 'verkoop-aard', 'hout-pan', 'huisje', 'put', 'tuin', 'zitten', 'gezellig', 'bestrating', 'specie-lijm', 'steenhuis', 'bewoners-4', 'stal', 'big-geert', 'varken-bart', 'container', 'bieten', 'tent', 'feest', 'friettent', 'bewoners-10', 'cafe', 'speeltuin', 'sfeer', 'voetbal', 'kerk', 'bewoners-24'];
-const PRAAT = ['Houdoe!', 'Wie heeft er hier gebakken?', 'Ik ruik varkens. O nee, dat ben ik.', 'Zin in friet.', 'Niet tegen Tieneke zeggen.', 'Is het al vrijdag?', 'Mijn sok is nat.', 'Is het café al open?', 'WAT? IK HOOR NIKS, STRAALJAGER!', 'Wie heeft mijn kruiwagen?', 'Ik doe alsof ik werk.', 'Dat huis staat scheef.', 'Ge moet niks, ge mag alles.', 'Vroeger was hier alles bieten.', 'Ik ben de weg kwijt. Er is er maar één.'];
+const PRAAT = ['Ik heb het bonnetje nog.', 'Wie heeft mijn fiets? O, Bart.', 'Houdoe!', 'Wie heeft er hier gebakken?', 'Ik ruik varkens. O nee, dat ben ik.', 'Zin in friet.', 'Niet tegen Tieneke zeggen.', 'Is het al vrijdag?', 'Mijn sok is nat.', 'Is het café al open?', 'WAT? IK HOOR NIKS, STRAALJAGER!', 'Wie heeft mijn kruiwagen?', 'Ik doe alsof ik werk.', 'Dat huis staat scheef.', 'Ge moet niks, ge mag alles.', 'Vroeger was hier alles bieten.', 'Ik ben de weg kwijt. Er is er maar één.'];
 const VARKENS = ['Karbonaadje', 'Spekkie', 'Knorretje Turbo', 'Sjonnie Speklap'];
 // Handeltjes van Joep: tekst en wat je krijgt
 const JOEP = [['Een doos dakpannen. Er zit nog een stuk dak aan.', { pan: 5 }], ['Een kruiwagen hout. Het hek van de buren is ook weg. Toeval.', { hout: 6 }], ['Een schilderij! Van een aardappel. Een gek geeft er € 60 voor.', { eur: 60 }], ['Een zak bieten. William zoekt ze al de hele ochtend.', { biet: 8 }], ['Een doos zonder bodem. Joep noemt het open concept.', {}], ['Drie linkerlaarzen. Je verkoopt ze aan iemand met drie linkerbenen.', { eur: 35 }], ['Pallet bakstenen, gevallen van een vrachtwagen. Heel netjes gestapeld gevallen.', { steen: 6 }], ['Een vlijmscherpe grasmaaier zonder motor. Dat heet een geit.', { eur: 25 }]];
@@ -167,4 +232,22 @@ const EVENT = {
   patat: { w: 'hennie', t: 'Iemand zei “patat”', z: 'Een toerist bestelde “patat”. Hennie heeft de luiken dichtgegooid en ademt in een frietzak.', k: [['Toerist wegbrengen', 'Tot over de Maas. Hennie is je eeuwig dankbaar.', { eur: 40 }], ['“Frieten” uitleggen', 'De toerist slaagt voor het examen en geeft een flinke fooi.', { eur: 30 }]] },
   gijstip: { w: 'gijs', t: 'Een gouden tip', z: 'Gijs fluistert: “Zet alles op varken nummer 5.” Er lopen er maar vier.', k: [['Toch doen', 'Nummer 5 bleek een hond. Hij won met drie lengtes voorsprong.', { eur: 60 }], ['Hoofd schudden', 'Gijs knikt. “Dat zei nummer 5 ook al.” Je vindt € 10 in je zak.', { eur: 10 }]] },
   volkel: { w: 'gijs', t: 'Lage vlieger', z: 'Een straaljager vloog zo laag dat Gijs nu een scheiding in het haar heeft.', k: [['Zwaaien', 'De piloot zwaait terug en laat per ongeluk € 40 vallen.', { eur: 40 }], ['Klacht indienen', 'Niemand kon je verstaan. Er vloog net iets over. Je krijgt € 15 voor de moeite.', { eur: 15 }]] },
+  hendig: { w: 'ton', t: '#hendig', z: 'Ton heeft een uitvinding: een winkelkar met een winkelkar erin.', k: [['#hendig!', 'Hij past door geen enkele deur, maar je krijgt er een lading boodschappen bij.', { boods: 8 }], ['Niet #hendig', 'Ton is er stil van. Voor het eerst sinds 1998. Je krijgt zwijggeld.', { eur: 700 }]] },
+  gangpad: { w: 'ton', t: 'Opstopping in gangpad 3', z: 'Tieneke en Hennie staan al twee uur te kletsen bij de augurken. Niemand kan erdoor.', k: [['Meekletsen', 'Je weet nu alles over augurken en over je buren. Iemand gaf je per ongeluk een envelop.', { eur: 900 }], ['Omrijden via de vla', 'Een glibberige keuze. Je glijdt zo langs de kassa, met een volle kar.', { boods: 6 }]] },
+  piep: { w: 'marijn', t: 'Er piept iets', z: 'Marijn hoort een piepje in je auto. Je hebt geen auto.', k: [['Toch laten nakijken', 'Het was een muis. Marijn heeft de olie ververst. De muis rijdt weer als een zonnetje.', { eur: 800 }], ['Zelf piepen', 'Marijn legt je op de brug en vindt geld in je broekzak.', { eur: 600 }]] },
+  trekker: { w: 'marijn', t: 'Trekker met spoiler', z: 'Marijn heeft de trekker van William opgevoerd. William is al in België.', k: [['Achterna!', 'Je vindt William bij een frietkraam. Alles is gerooid, ook drie voortuinen. Je krijgt een kist bieten.', { biet: 15 }], ['Laten gaan', 'William stuurt een kaartje en een vergoeding.', { eur: 900 }]] },
+  proeven: { w: 'knoeris', t: 'Even proeven', z: '“Gij het honger!” Het was geen vraag. Er ligt al een halve koe op je bord.', k: [['Aanvallen', 'Na het negende stuk zag je sterretjes. Na het tiende applaus. De rest mag mee.', { vlees: 10 }], ['“Ik ben vegetariër”', 'Het werd doodstil. Daarna kreeg je een kipfilet, “want dat is groente”.', { eur: 700, vlees: 2 }]] },
+  weegschaal: { w: 'knoeris', t: 'De weegschaal is kapot', z: 'De weegschaal van de Knoeris Hoeve is bezweken onder één bestelling. Die van jou.', k: [['Op gevoel wegen', 'Het gevoel zei: meer. Je tilt je een breuk.', { vlees: 8 }], ['Marijn bellen', 'Marijn repareert hem met een krik. Je krijgt een bedankje in contanten.', { eur: 800 }]] },
+  marsh: { w: 'poetje', t: 'Marshmallow-alarm', z: 'Poetje heeft 300 marshmallows en één stokje.', k: [['Harken halen', 'Geniaal! Twaalf marshmallows per hark. Het halve dorp betaalt entree.', { eur: 1100 }], ['Rauw opeten', 'Je plakt van binnen dicht. Poetje geeft je hout, “voor de warmte”.', { hout: 15 }]] },
+  rook: { w: 'poetje', t: 'Rooksignalen', z: 'Poetje stuurt met het kampvuur een bericht naar Volkel. Per ongeluk staat er: “Te koop, dorp.”', k: [['Snel uitwuiven', 'Te laat, er zijn al drie bezichtigingen geweest. Je hield er een aanbetaling aan over.', { eur: 1300 }], ['Prijs verhogen', 'Niemand wilde Tieneke erbij nemen. Je kreeg wel een doos stenen van een geïnteresseerde.', { steen: 12 }]] },
+  fiets: { w: 'bartjans', t: 'Een prachtige fiets', z: 'Bart Jans biedt je een fiets aan. Het is je eigen fiets.', k: [['Terugkopen', 'Bart was zo in de war dat jij geld toe kreeg.', { eur: 1000 }], ['Hem de sleutel verkopen', 'Bart is dolblij. “Eindelijk een sleutel die past!”', { eur: 1200 }]] },
+  brug: { w: 'bartjans', t: 'Brug te koop', z: 'Bart Jans heeft net een brug gekocht van Joep. Er is alleen geen water.', k: [['Walter bellen', 'Walter graaft een sloot, Bart verkoopt kaartjes. Iedereen blij, behalve de sloot.', { eur: 1400 }], ['Brug slopen', 'Prima stenen! Bart verkoopt nu “een historisch gat”.', { steen: 10, specie: 4 }]] },
 };
+// Dagopdrachten: [teller, tekst, aantal, vanaf opdracht]
+const DAG = [
+  ['oogst:aard', 'Oogst 45 aardappelen', 45, 6], ['oogst:biet', 'Oogst 40 bieten, ze rooien zichzelf niet', 40, 6], ['event', 'Maak 4 gekke dingen mee', 4, 6], ['order', 'Lever 4 bestellingen', 4, 6],
+  ['gevangen', 'Vang 3 keer het losse varken', 3, 6], ['rondje', 'Geef Herman 3 rondjes', 3, 6], ['klets', 'Maak 6 praatjes', 6, 6], ['joep', 'Koop 3 dingen uit de aanhanger van Joep', 3, 6], ['friet', 'Breng 30 aardappelen naar Hennie', 30, 6],
+  ['opjagen', 'Laat Tieneke 2 keer schreeuwen', 2, 6], ['race', 'Doe mee aan 4 varkensraces', 4, 8], ['racewin', 'Win een varkensrace', 1, 8], ['varken', 'Verkoop 4 varkens', 4, 16], ['feest', 'Geef een dorpsfeest', 1, 20],
+  ['groei', 'Laat een gebouw verbeteren', 1, 32], ['koop:boods', 'Haal 20 boodschappen bij Ton', 20, 30], ['vreten', 'Eet 10 stukken vlees bij de Knoeris Hoeve', 1, 34], ['fik', 'Stook 2 fikkies met Poetje', 2, 36], ['balletje', 'Speel 4 keer balletje-balletje', 4, 38], ['opvoeren', 'Laat Marijn iets opvoeren', 1, 33],
+];
+const NIEUWS = ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'];

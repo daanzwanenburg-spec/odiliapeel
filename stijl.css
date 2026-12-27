@@ -63,3 +63,6 @@ textarea{resize:none;font-size:16px}
 #bezoekbalk{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:12px 14px calc(14px + env(safe-area-inset-bottom));gap:10px;z-index:2}.bezoek #bezoekbalk{display:grid}#bezoekbalk strong{font:400 22px/1.1 "Lilita One",sans-serif}#bezoekbalk .duo button{flex:1}
 .vriend{display:grid;grid-template-columns:24px 52px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--vlak);color:var(--ink);box-shadow:none;padding:10px 14px}.vriend:disabled{background:var(--geel);color:var(--ink)}.vriend:active{box-shadow:none}.vriend>b,.vriend em{font:400 22px/1 "Lilita One",sans-serif}.vriend em{text-align:right}.vriend em small{font:700 13px Nunito,sans-serif}.vriend:disabled small{color:var(--ink)}
 @media(min-width:801px){#bezoekbalk{left:16px;right:auto;bottom:16px;width:380px;border-radius:18px}#vriendknop{left:330px;right:auto}}
+.sterren{display:flex;gap:3px}.sterren i{filter:grayscale(1);opacity:.35}.sterren .aan{filter:none;opacity:1}.sterren .ic{width:26px;height:26px}
+.nieuws{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.bekers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.bekers div{display:grid;gap:8px}.bekers svg{width:100%;max-height:110px}.bekers button{padding-inline:4px}

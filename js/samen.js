@@ -19,10 +19,10 @@ async function verstuur() {
 const kleurOk = (c, r) => /^#[0-9a-f]{6}$/i.test(c) ? c : r, heel = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v) || 0));
 const kijkOk = (k) => ({ h: kleurOk(k?.h, '#f0c29b'), k: kleurOk(k?.k, '#7a4a24'), s: heel(k?.s, 0, 3), shirt: kleurOk(k?.shirt, '#2f6fae') });
 function dingenOk(l, m, n) {
-  return (Array.isArray(l) ? l : []).slice(0, 900).filter((o) => o && Object.hasOwn(DING, o.k) && DING[o.k].m === m).map((o, i) => { const r = o.r && !DING[o.k].vast ? 1 : 0, D = DING[o.k], u = { id: i + 1, k: o.k, r, x: heel(o.x, 0, n - (r ? D.d : D.w)), y: heel(o.y, 0, n - (r ? D.w : D.d)), t: +o.t || 0 }; if (o.eigen) u.eigen = 1; if (o.scheef) u.scheef = o.scheef < 0 ? -1 : 1; if (o.k === 'akker' && Object.hasOwn(GEWAS, o.gewas)) Object.assign(u, { gewas: o.gewas, s: +o.s || 0, d: +o.d || 0 }); if (o.k === 'stal') u.big = (Array.isArray(o.big) ? o.big : []).slice(0, 4).map((b) => ({ s: +b?.s || 0 })); return u; });
+  return (Array.isArray(l) ? l : []).slice(0, 900).filter((o) => o && Object.hasOwn(DING, o.k) && DING[o.k].m === m).map((o, i) => { const r = o.r && !DING[o.k].vast ? 1 : 0, D = DING[o.k], u = { id: i + 1, k: o.k, r, x: heel(o.x, 0, n - (r ? D.d : D.w)), y: heel(o.y, 0, n - (r ? D.w : D.d)), t: +o.t || 0 }; if (o.eigen) u.eigen = 1; if (D.groei && !o.eigen && o.n > 1) u.n = heel(o.n, 1, 5); if (o.scheef) u.scheef = o.scheef < 0 ? -1 : 1; if (o.k === 'akker' && Object.hasOwn(GEWAS, o.gewas)) Object.assign(u, { gewas: o.gewas, s: +o.s || 0, d: +o.d || 0 }); if (o.k === 'stal') u.big = (Array.isArray(o.big) ? o.big : []).slice(0, 12).map((b) => ({ s: +b?.s || 0 })); return u; });
 }
 async function haalVrienden() {
-  vriendFout = ''; try { await verstuur(); const d = await online('lijst') || {}; vrienden = Object.entries(d).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: v.naam.slice(0, 16), punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, 7), kijk: kijkOk(v.kijk), t: +v.t || 0 })).sort((a, b) => b.punten - a.punten); } catch { vriendFout = 'Er is geen verbinding. Probeer het zo nog eens.'; }
+  vriendFout = ''; try { await verstuur(); const d = await online('lijst') || {}; vrienden = Object.entries(d).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: v.naam.slice(0, 16), punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, FASE.length - 1), kijk: kijkOk(v.kijk), t: +v.t || 0 })).sort((a, b) => b.punten - a.punten); } catch { vriendFout = 'Er is geen verbinding. Probeer het zo nog eens.'; }
   if (blad?.[0] === 'vrienden') toon(blad, true);
 }
 const geleden = (t) => { const m = Math.floor((nu() - t) / 6e4); return m < 5 ? 'net nog gespeeld' : m < 60 ? `${m} min geleden` : m < 1440 ? `${Math.floor(m / 60)} uur geleden` : `${Math.floor(m / 1440)} ${m < 2880 ? 'dag' : 'dagen'} geleden`; };
@@ -31,7 +31,7 @@ Object.assign(DOE, {
   vrienden() { vrienden = null; toon(['vrienden']); haalVrienden(); }, ververs() { DOE.vrienden(); },
   async bezoek(i) {
     const v = vrienden?.[+i]; if (!v || bezoek) return; meld(`Onderweg naar ${v.naam}...`); let d; try { d = JSON.parse(await online('dorp/' + v.id)); if (!d) throw 0; } catch { return meld('Er doet niemand open. Probeer het zo nog eens.'); } if (bezoek) return;
-    while (race?.bezig) raceStap(.1); vonken = []; if (scene !== 'buiten') wissel('buiten'); bewaar(); const gast = nieuw(v.naam, kijkOk(d.kijk)); gast.taak = taakVan(d); gast.kamer = heel(d.kamer, 0, 2); gast.dingen = dingenOk(d.dingen, 'buiten', FASE[fase(gast.taak)][2]); gast.binnen = dingenOk(d.binnen, 'binnen', KAMER[gast.kamer]);
+    while (race?.bezig) raceStap(.1); vonken = []; if (scene !== 'buiten') wissel('buiten'); bewaar(); const gast = nieuw(v.naam, kijkOk(d.kijk)); gast.taak = taakVan(d); gast.kamer = heel(d.kamer, 0, KAMER.length - 1); gast.dingen = dingenOk(d.dingen, 'buiten', FASE[fase(gast.taak)][2]); gast.binnen = dingenOk(d.binnen, 'binnen', KAMER[gast.kamer]);
     bezoek = S; S = gast; document.body.classList.add('bezoek'); $('bezoeknaam').textContent = `Op bezoek bij ${v.naam}`; $('bezoekin').hidden = !S.dingen.some((o) => o.eigen); $('meld').hidden = true; poppen = []; wissel('buiten'); bezoekKnop();
   },
   gluur() { wissel(scene === 'buiten' ? 'binnen' : 'buiten'); bezoekKnop(); },

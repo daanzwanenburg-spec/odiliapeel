@@ -17,11 +17,11 @@ function herstel(d) {
   s.eur = Math.max(0, getal(d.eur, 0)); s.taak = taakVan(d); s.kamer = Math.max(0, Math.min(KAMER.length - 1, Math.floor(getal(d.kamer, 0)))); for (const k of ['tel', 'vriend', 'klets', 'mat']) s[k] = obj(s[k]);
   const weg = obj(s.weg); s.weg = { dingen: [], binnen: [], mat: { ...obj(weg.mat) } };
   for (const l of ['dingen', 'binnen']) {
-    const goed = []; const zet = (o, terug) => { if (!o || typeof o !== 'object') return; const k = HERNOEMD[o.k] || o.k, n = { ...o, k }; if (!Object.hasOwn(DING, k) || !Number.isInteger(o.x) || !Number.isInteger(o.y) || (terug && goed.some((e) => rakenElkaar(e, n)))) return s.weg[l].push(o); if (k === 'stal' && !Array.isArray(n.big)) n.big = []; if (n.gewas && !Object.hasOwn(GEWAS, n.gewas)) n.gewas = null; goed.push(n); };
+    const goed = []; const zet = (o, terug) => { if (!o || typeof o !== 'object') return; const k = HERNOEMD[o.k] || o.k, n = { ...o, k }; if (!Object.hasOwn(DING, k) || !Number.isInteger(o.x) || !Number.isInteger(o.y) || (terug && goed.some((e) => rakenElkaar(e, n)))) return s.weg[l].push(o); if (k === 'stal' && !Array.isArray(n.big)) n.big = []; if (n.gewas && !Object.hasOwn(GEWAS, n.gewas)) n.gewas = null; if ('n' in n) { n.n = Math.floor(+n.n); if (!DING[k].groei || !(n.n > 1)) delete n.n; else n.n = Math.min(5, n.n); } goed.push(n); };
     for (const o of Array.isArray(d[l]) ? d[l] : []) zet(o); for (const o of Array.isArray(weg[l]) ? weg[l] : []) zet(o, true); s[l] = goed;
   }
   for (const [k, v] of Object.entries({ ...s.mat })) if (!Object.hasOwn(MAT, k) || !Number.isFinite(v)) { delete s.mat[k]; if (v) s.weg.mat[k] = v; } for (const [k, v] of Object.entries(s.weg.mat)) if (Object.hasOwn(MAT, k) && Number.isFinite(v)) { s.mat[k] = (s.mat[k] || 0) + v; delete s.weg.mat[k]; }
-  s.orders = (Array.isArray(s.orders) ? s.orders : []).filter((o) => o && Object.hasOwn(MENSEN, o.w) && Object.hasOwn(MAT, o.k)); if (s.ev && !Object.hasOwn(EVENT, s.ev)) s.ev = null;
+  s.orders = (Array.isArray(s.orders) ? s.orders : []).filter((o) => o && Object.hasOwn(MENSEN, o.w) && Object.hasOwn(MAT, o.k)); if (!Array.isArray(s.dag?.q)) s.dag = null; if (s.ev && !Object.hasOwn(EVENT, s.ev)) s.ev = null;
   s.id = Math.max(1, getal(s.id, 1), ...s.dingen.concat(s.binnen).map((o) => (o.id || 0) + 1)); return s;
 }
 function laad() {

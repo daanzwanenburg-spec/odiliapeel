@@ -16,3 +16,6 @@ Mensen spelen dit spel echt. Hun dorp staat alleen in de localStorage van hun ei
 
 ## Database
 `firebase-regels.json` moet de eigenaar zelf in Firebase plakken. Gegevens van andere spelers zijn niet te vertrouwen: controleer en escape ze (zie `js/samen.js`).
+
+## Echte mensen
+De personages zijn echte mensen en bedrijven en de site is openbaar. Houd grappen vriendelijk: geen beschuldigingen (zoals oplichting of brandstichting), en niets over iemands gezondheid of lichaam.
