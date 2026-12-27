@@ -8,7 +8,7 @@ function taakVan(d) {
   const af = Array.isArray(d.af) ? d.af : TAAK_V1.slice(0, Math.max(0, Math.floor(+d.taak) || 0));
   let i = -1; TAAK.forEach((t, j) => { if (af.includes(t.id)) i = j; }); return i + 1;
 }
-const rakenElkaar = (a, b) => { const m = (o) => o.r ? [DING[o.k].d, DING[o.k].w] : [DING[o.k].w, DING[o.k].d], [w, d] = m(a), [v, e] = m(b), laag = (o) => !!(DING[o.k].grond || DING[o.k].plat); return laag(a) === laag(b) && a.x < b.x + v && b.x < a.x + w && a.y < b.y + e && b.y < a.y + d; };
+const rakenElkaar = (a, b) => { const m = (o) => o.r % 2 ? [DING[o.k].d, DING[o.k].w] : [DING[o.k].w, DING[o.k].d], [w, d] = m(a), [v, e] = m(b), laag = (o) => !!(DING[o.k].grond || DING[o.k].plat); return laag(a) === laag(b) && a.x < b.x + v && b.x < a.x + w && a.y < b.y + e && b.y < a.y + d; };
 // Maakt van elk oud dorp een dorp dat bij deze versie past. Wat het spel niet kent gaat apart (weg), niet verloren.
 function herstel(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d) || !Array.isArray(d.dingen)) return null;

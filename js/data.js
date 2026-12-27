@@ -1,5 +1,5 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 3;
+const VERSIE = 4;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
@@ -88,22 +88,22 @@ const DING = {
   cafe: { groei: 1, etage: '#7d3b2c', naam: 'Dorpscafé', door: 'herman', t: 23, m: 'buiten', w: 3, d: 2, h: 2.1, kost: { eur: 900, steen: 20, hout: 10, specie: 8, pan: 10 }, huur: 90, sfeer: 10, uit: 'Waar het dorp bij elkaar komt.' },
   speeltuin: { naam: 'Speeltuin', door: 'herman', t: 23, m: 'buiten', w: 2, d: 2, h: 1.2, kost: { eur: 250, hout: 10, lijm: 3 }, sfeer: 15, uit: 'Goed voor de sfeer.' },
   voetbal: { naam: 'Voetbalveld', door: 'herman', t: 26, m: 'buiten', w: 4, d: 3, h: .5, kost: { eur: 700, hout: 12 }, sfeer: 25, uit: 'Op zondag staat iedereen langs de lijn.' },
-  kerk: { naam: 'Dorpskerk', door: 'herman', t: 27, m: 'buiten', w: 2, d: 4, h: 4.6, vast: 1, kost: { eur: 2000, steen: 40, specie: 20, pan: 20, hout: 15, lijm: 8 }, sfeer: 50, uit: 'Het hart van het dorp.' },
-  friettent: { groei: 1, naam: 'Friettent van Hennie', door: 'hennie', m: 'buiten', w: 2, d: 1, h: 2, vast: 1, kost: { eur: 200, hout: 8 }, huur: 40, sfeer: 6, uit: 'Hennie betaalt daarna € 7 per aardappel.' },
+  kerk: { naam: 'Dorpskerk', door: 'herman', t: 27, m: 'buiten', w: 2, d: 4, h: 4.6, kost: { eur: 2000, steen: 40, specie: 20, pan: 20, hout: 15, lijm: 8 }, sfeer: 50, uit: 'Het hart van het dorp.' },
+  friettent: { groei: 1, naam: 'Friettent van Hennie', door: 'hennie', m: 'buiten', w: 2, d: 1, h: 2, kost: { eur: 200, hout: 8 }, huur: 40, sfeer: 6, uit: 'Hennie betaalt daarna € 7 per aardappel.' },
   put: { naam: 'Waterput', door: 'walter', m: 'buiten', w: 1, d: 1, h: 1.1, kost: { eur: 90 }, uit: 'Water voor 4 huizen. Je gewassen groeien twee keer zo snel.' },
-  container: { groei: 1, naam: 'Opslagcontainer', door: 'topslag', m: 'buiten', w: 2, d: 1, h: 1, vast: 1, kost: { eur: 120 }, opslag: 50, uit: '50 extra plekken voor je spullen.' },
-  coop: { groei: 1, etage: '#f3ede0', naam: 'Coop van Ton', door: 'ton', m: 'buiten', w: 3, d: 2, h: 1.7, vast: 1, kost: { eur: 6000, steen: 25, hout: 10, specie: 10 }, huur: 110, sfeer: 8, uit: '#hendig, een supermarkt om de hoek.' },
-  garage: { groei: 1, etage: '#dfe5ea', naam: 'Auto Service De Peel', door: 'marijn', m: 'buiten', w: 3, d: 2, h: 1.7, vast: 1, kost: { eur: 9000, steen: 25, hout: 5, specie: 10, lijm: 5 }, huur: 130, sfeer: 5, uit: 'Marijn kan daarna je verbouwingen opvoeren.' },
-  knoeris: { groei: 1, etage: '#8f5a3c', naam: 'De Knoeris Hoeve', door: 'knoeris', m: 'buiten', w: 3, d: 2, h: 2.2, vast: 1, kost: { eur: 14000, hout: 25, steen: 15, pan: 15 }, huur: 170, sfeer: 8, uit: 'Vlees per kruiwagen.' },
+  container: { groei: 1, naam: 'Opslagcontainer', door: 'topslag', m: 'buiten', w: 2, d: 1, h: 1, kost: { eur: 120 }, opslag: 50, uit: '50 extra plekken voor je spullen.' },
+  coop: { groei: 1, etage: '#f3ede0', naam: 'Coop van Ton', door: 'herman', t: 29, m: 'buiten', w: 3, d: 2, h: 1.7, kost: { eur: 6000, steen: 25, hout: 10, specie: 10 }, huur: 110, sfeer: 8, uit: '#hendig, een supermarkt om de hoek.' },
+  garage: { groei: 1, etage: '#dfe5ea', naam: 'Auto Service De Peel', door: 'herman', t: 31, m: 'buiten', w: 3, d: 2, h: 1.7, kost: { eur: 9000, steen: 25, hout: 5, specie: 10, lijm: 5 }, huur: 130, sfeer: 5, uit: 'Marijn kan daarna je verbouwingen opvoeren.' },
+  knoeris: { groei: 1, etage: '#8f5a3c', naam: 'De Knoeris Hoeve', door: 'knoeris', m: 'buiten', w: 3, d: 2, h: 2.2, kost: { eur: 14000, hout: 25, steen: 15, pan: 15 }, huur: 170, sfeer: 8, uit: 'Vlees per kruiwagen.' },
   kraam: { groei: 1, naam: 'Kraam van Bart Jans', door: 'bartjans', m: 'buiten', w: 2, d: 1, h: 1.4, kost: { eur: 11000, hout: 20 }, huur: 120, sfeer: 5, uit: 'Alles moet weg. Bart het eerst.' },
   vuurkorf: { naam: 'Vuurkorf', door: 'poetje', m: 'buiten', w: 1, d: 1, h: .8, kost: { eur: 400, hout: 5 }, sfeer: 5, uit: 'Warm, gezellig en onder toezicht.' },
-  brandweer: { naam: 'Brandweerkazerne', door: 'poetje', t: 42, m: 'buiten', w: 3, d: 2, h: 2.4, vast: 1, kost: { eur: 25000, steen: 35, specie: 15, pan: 10 }, sfeer: 25, uit: 'Op aanraden van iedereen die Poetje kent.' },
+  brandweer: { naam: 'Brandweerkazerne', door: 'poetje', t: 42, m: 'buiten', w: 3, d: 2, h: 2.4, kost: { eur: 25000, steen: 35, specie: 15, pan: 10 }, sfeer: 25, uit: 'Op aanraden van iedereen die Poetje kent.' },
   camping: { groei: 1, naam: 'Camping De Natte Sok', door: 'tieneke', t: 43, m: 'buiten', w: 3, d: 3, h: 1, kost: { eur: 45000, hout: 30, boods: 15 }, huur: 220, sfeer: 15, uit: 'Tieneke houdt vanaf hier alles in de gaten.' },
   kermis: { groei: 1, naam: 'Peelse kermis', door: 'gijs', t: 47, m: 'buiten', w: 4, d: 3, h: 3.4, kost: { eur: 110000, hout: 40, lijm: 15, boods: 20 }, huur: 340, sfeer: 40, uit: 'Met reuzenrad en suikerspinnen.' },
-  brouwerij: { groei: 1, naam: 'Brouwerij De Dorst', door: 'herman', t: 50, m: 'buiten', w: 3, d: 2, h: 2.6, vast: 1, kost: { eur: 200000, steen: 40, specie: 20, hout: 20, pan: 15 }, huur: 460, sfeer: 20, uit: 'Hebben jullie ook dorst? Nu is het een bedrijf.' },
-  vliegveld: { groei: 1, naam: 'Vliegveldje', door: 'wassenberg', t: 54, m: 'buiten', w: 5, d: 3, h: 1.6, vast: 1, kost: { eur: 400000, steen: 50, specie: 25, hout: 20 }, huur: 600, sfeer: 30, uit: 'In Volkel zijn ze er nog stil van.' },
-  goudbiet: { naam: 'De Gouden Biet', door: 'william', t: 58, m: 'buiten', w: 2, d: 2, h: 3.2, kost: { eur: 800000, steen: 50, specie: 25, lijm: 15, biet: 20 }, sfeer: 120, uit: 'Niet vanzelf gerooid.' },
-  fontein: { naam: 'Fontein', door: 'walter', t: 41, m: 'buiten', w: 2, d: 2, h: 1.3, kost: { eur: 6000, steen: 15, specie: 8 }, sfeer: 25, uit: 'Een put met verbeelding.' },
+  brouwerij: { groei: 1, naam: 'Brouwerij De Dorst', door: 'herman', t: 50, m: 'buiten', w: 3, d: 2, h: 2.6, kost: { eur: 200000, steen: 40, specie: 20, hout: 20, pan: 15 }, huur: 460, sfeer: 20, uit: 'Hebben jullie ook dorst? Nu is het een bedrijf.' },
+  vliegveld: { groei: 1, naam: 'Vliegveldje', door: 'wassenberg', t: 54, m: 'buiten', w: 5, d: 3, h: 1.6, kost: { eur: 400000, steen: 50, specie: 25, hout: 20 }, huur: 600, sfeer: 30, uit: 'In Volkel zijn ze er nog stil van.' },
+  goudbiet: { naam: 'De Gouden Biet', door: 'william', t: 58, m: 'buiten', w: 2, d: 2, h: 3.2, kost: { eur: 800000, steen: 50, specie: 25, lijm: 15, biet: 20 }, sfeer: 120, vast: 1, uit: 'Niet vanzelf gerooid.' },
+  fontein: { naam: 'Fontein', door: 'walter', t: 41, m: 'buiten', w: 2, d: 2, h: 1.3, kost: { eur: 6000, steen: 15, specie: 8 }, sfeer: 25, vast: 1, uit: 'Een put met verbeelding.' },
   kabouter: { naam: 'Tuinkabouter', door: 'zwaan', t: 29, m: 'buiten', w: 1, d: 1, h: .8, kost: { eur: 250 }, sfeer: 5, reeks: 1, uit: 'Kijkt altijd jouw kant op.' },
   klinker: { naam: 'Rode klinkers', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Klassieke straat.' },
   tegel: { naam: 'Grijze tegels', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Strakke stoep of plein.' },
@@ -173,9 +173,9 @@ const TAAK = [
   { id: 'kerk', w: 'roy', t: 'Bouw de dorpskerk', z: 'Het grootste werk van mijn leven. Als Herman maar van de toren afblijft.', tel: n('zet:kerk'), doel: 1, loon: 600 },
   { id: 'bewoners-24', w: 'herman', t: 'Kom op 24 inwoners', z: 'Nog een paar en we kunnen een polonaise met een bocht.', tel: (S, I) => I.bewoners, doel: 24, loon: 1000 },
   // Hoofdstuk 2
-  { id: 'coop', w: 'ton', t: 'Open de Coop van Ton', z: 'Een compleet dorp zonder supermarkt? Dat is niet #hendig.', tel: n('zet:coop'), doel: 1, loon: 3000 },
+  { id: 'coop', w: 'ton', t: 'Open de Coop van Ton', bij: 'herman', z: 'Een compleet dorp zonder supermarkt? Niet #hendig. Vraag Herman of die hem bouwt.', tel: n('zet:coop'), doel: 1, loon: 3000 },
   { id: 'boodschappen', w: 'ton', t: 'Haal 15 boodschappen', z: 'Vergeet je tasje niet. Je vergeet je tasje. Iedereen vergeet zijn tasje.', tel: n('koop:boods'), doel: 15, loon: 1500 },
-  { id: 'garage', w: 'marijn', t: 'Bouw Auto Service De Peel', z: 'Al die auto’s hier rammelen. Goed voor de zaken, als ik een zaak had.', tel: n('zet:garage'), doel: 1, loon: 4000 },
+  { id: 'garage', w: 'marijn', t: 'Bouw Auto Service De Peel', bij: 'herman', z: 'Al die auto’s hier rammelen. Laat Herman een garage bouwen, dan maak ik het erger.', tel: n('zet:garage'), doel: 1, loon: 4000 },
   { id: 'verbeter-3', w: 'herman', t: 'Verbeter 3 gebouwen', z: 'Een verdieping erop! Tik op een gebouw en kies Verbeteren. Ik neem drinken mee.', tel: n('groei'), doel: 3, loon: 4000 },
   { id: 'knoeris', w: 'knoeris', t: 'Bouw De Knoeris Hoeve', z: 'Gij het honger, ik zie het aan oe. Bouwen!', tel: n('zet:knoeris'), doel: 1, loon: 6000 },
   { id: 'vreten', w: 'knoeris', t: 'Eet 10 stukken vlees op', z: 'Gij kunt wel 10 stukken vlees op! Kom maar aan tafel.', tel: n('vreten'), doel: 1, loon: 3000 },
@@ -250,4 +250,8 @@ const DAG = [
   ['opjagen', 'Laat Tieneke 2 keer schreeuwen', 2, 6], ['race', 'Doe mee aan 4 varkensraces', 4, 8], ['racewin', 'Win een varkensrace', 1, 8], ['varken', 'Verkoop 4 varkens', 4, 16], ['feest', 'Geef een dorpsfeest', 1, 20],
   ['groei', 'Laat een gebouw verbeteren', 1, 32], ['koop:boods', 'Haal 20 boodschappen bij Ton', 20, 30], ['vreten', 'Eet 10 stukken vlees bij de Knoeris Hoeve', 1, 34], ['fik', 'Stook 2 fikkies met Poetje', 2, 36], ['balletje', 'Speel 4 keer balletje-balletje', 4, 38], ['opvoeren', 'Laat Marijn iets opvoeren', 1, 33],
 ];
-const NIEUWS = ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'];
+// Per versie wat er nieuw is; spelers zien alles sinds hun vorige bezoek
+const NIEUWS = {
+  3: ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'],
+  4: ['<strong>Draaien:</strong> gebouwen kunnen nu helemaal rond, met een echte achterkant. Tik op een gebouw en kies Draai.', '<strong>Bestrating weghalen:</strong> ga naar Bouwen, Wassenberg en kies Bestrating weghalen.', '<strong>Coop en garage:</strong> die bouwt Herman nu.'],
+};

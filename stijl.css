@@ -66,3 +66,4 @@ textarea{resize:none;font-size:16px}
 .sterren{display:flex;gap:3px}.sterren i{filter:grayscale(1);opacity:.35}.sterren .aan{filter:none;opacity:1}.sterren .ic{width:26px;height:26px}
 .nieuws{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
 .bekers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.bekers div{display:grid;gap:8px}.bekers svg{width:100%;max-height:110px}.bekers button{padding-inline:4px}
+.veeg .ic{width:40px;height:40px;justify-self:center;color:var(--rood)}
