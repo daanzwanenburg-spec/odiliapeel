@@ -1,3 +1,7 @@
+// Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
+const VERSIE = 2;
+// Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
+const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
 // kijk: hoe iemand eruitziet (h=huid, k=haarkleur, s=haarstijl 0-3, pet, baard, bril, shirt)
 const MENSEN = {
@@ -101,39 +105,42 @@ const VERBOUW = [null, { eur: 250, steen: 10, specie: 4 }, { eur: 700, steen: 20
 const FASE = [ // naam, eerste opdracht, grootte van je grond
   ['Kavel', 0, 8], ['Erf', 6, 10], ['Boerderij', 10, 12], ['Straatje', 14, 14], ['Gehucht', 19, 16], ['Buurtschap', 23, 18], ['Kerkdorp', 26, 20], ['Compleet dorp', 29, 22],
 ];
+// id nooit veranderen: daarop onthoudt het spel wat iemand al gedaan heeft.
 // Opdrachten: tel(S,I) geeft voortgang, doel is het streefgetal
 const n = (k) => (S) => S.tel[k] || 0;
 const TAAK = [
-  { w: 'william', t: 'Leg 3 akkers aan', z: 'Zo, ben je ook eens wakker? Tik op Bouwen en leg drie akkers neer.', tel: n('zet:akker'), doel: 3, loon: 15 },
-  { w: 'william', t: 'Poot 3 veldjes', z: 'Tik op een akker en stop er piepers in. Groene kant boven. Grapje, dat weet zo’n pieper zelf wel.', tel: n('poot'), doel: 3, loon: 10 },
-  { w: 'william', t: 'Oogst 9 aardappelen', z: 'Even wachten. Niet eraan trekken, daar worden ze zenuwachtig van.', tel: n('oogst:aard'), doel: 9, loon: 20 },
-  { w: 'william', t: 'Verkoop 9 aardappelen', z: 'Kom maar brengen. Je vindt me bij Mensen. Ik ben die ene die wél werkt.', tel: n('verkoop:aard'), doel: 9, loon: 60 },
-  { w: 'grobouw', t: 'Haal 8 hout en 4 dakpannen', z: 'Jij gaat bouwen? Ha! Sorry. Nee, goed plan. Dit heb je nodig.', tel: (S) => Math.min(8, S.tel['koop:hout'] || 0) + Math.min(4, S.tel['koop:pan'] || 0), doel: 12, loon: 70 },
-  { w: 'herman', t: 'Bouw je houten huisje', z: 'Hebben jullie ook dorst? O ja, dat huis. Materiaal erbij en ik begin.', tel: n('zet:huisje'), doel: 1, loon: 90 },
-  { w: 'walter', t: 'Laat een put slaan', z: 'Je begint te ruiken. Tijd voor water.', tel: n('zet:put'), doel: 1, loon: 60 },
-  { w: 'zwaan', t: 'Plant 4 dingen in je tuin', z: 'Wat een kale boel. Zelfs de mollen zijn vertrokken.', tel: (S) => ['bloem', 'heg', 'berk', 'eik'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 4, loon: 50 },
-  { w: 'frenk', t: 'Zet een bank of stoel in huis', z: 'Zit je nou op een emmer? Tik op je huis, ga naar binnen en zet er iets fatsoenlijks neer.', tel: (S) => ['stoel', 'fauteuil', 'bank', 'hoekbank'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 1, loon: 60 },
-  { w: 'zwaan', t: 'Maak het binnen gezellig', z: 'Het lijkt hier wel een wachtkamer. Haal 12 punten gezelligheid.', tel: (S, I) => Math.floor(I.gez), doel: 12, loon: 80 },
-  { w: 'wassenberg', t: 'Leg 8 stukken bestrating', z: 'Ik ben net een laars kwijtgeraakt in je voortuin. Bestrating, nu.', tel: (S) => ['klinker', 'tegel', 'grind'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 8, loon: 70 },
-  { w: 'roy', t: 'Haal 5 specie en 2 lijm', z: 'Eet de lijm niet op. Dat moet ik zeggen, van vorige keer.', tel: (S) => Math.min(5, S.tel['koop:specie'] || 0) + Math.min(2, S.tel['koop:lijm'] || 0), doel: 7, loon: 120 },
-  { w: 'herman', t: 'Bouw een stenen huis', z: 'Stenen en pannen bij Grobouw, specie en lijm bij Roy, drinken bij mij.', tel: n('zet:steenhuis'), doel: 1, loon: 150 },
-  { w: 'walter', t: 'Krijg je eerste bewoners', z: 'Mensen komen pas als er water en sfeer is. Nu is er vooral jij. Zorg voor 4 inwoners.', tel: (S, I) => I.bewoners, doel: 4, loon: 100 },
-  { w: 'herman', t: 'Bouw een varkensstal', z: 'Geert en Bart maken al ruzie over wie eerst mag. Zet snel een stal neer.', tel: n('zet:stal'), doel: 1, loon: 90 },
-  { w: 'geert', t: 'Koop een big bij Geert', z: 'Ik heb de beste biggen van de Peel. Vraag maar na. Niet bij Bart.', tel: n('big:geert'), doel: 1, loon: 60 },
-  { w: 'bart', t: 'Verkoop een varken aan Bart', z: 'Verkoop hem aan mij. Niet voor het geld, puur om Geert te pesten.', tel: n('varken:bart'), doel: 1, loon: 80 },
-  { w: 'topslag', t: 'Zet een opslagcontainer neer', z: 'Je schuur puilt uit. Er zat net een kip in je dakpannen.', tel: n('zet:container'), doel: 1, loon: 90 },
-  { w: 'william', t: 'Oogst 12 bieten', z: 'Die bieten worden niet vanzelf gerooid!', tel: n('oogst:biet'), doel: 12, loon: 150 },
-  { w: 'herman', t: 'Bouw de feesttent', z: 'Een tent! Want binnen heb je minder dorst dan buiten. Of andersom.', tel: n('zet:tent'), doel: 1, loon: 120 },
-  { w: 'geert', t: 'Geef een dorpsfeest', z: 'Jij de piepers, wij het vlees. Vertel het de varkens niet. Tik op de tent.', tel: n('feest'), doel: 1, loon: 200 },
-  { w: 'hennie', t: 'Zet de friettent van Hennie neer', z: 'Een dorp zonder friet is gewoon een weiland met huizen.', tel: n('zet:friettent'), doel: 1, loon: 200 },
-  { w: 'herman', t: 'Kom op 10 inwoners', z: 'Meer mensen, meer dorst. Bouwen maar.', tel: (S, I) => I.bewoners, doel: 10, loon: 250 },
-  { w: 'joep', t: 'Open het dorpscafé', z: 'Ik heb nog een tap staan. Vraag niet hoe ik eraan kom.', tel: n('zet:cafe'), doel: 1, loon: 300 },
-  { w: 'tieneke', t: 'Bouw een speeltuin', z: 'Al die kinderen hangen nu in mijn heg. Doe er iets aan!', tel: n('zet:speeltuin'), doel: 1, loon: 200 },
-  { w: 'zwaan', t: 'Haal 70 sfeer', z: 'Bomen, lantaarns, bankjes. Alles om die varkenslucht te vergeten.', tel: (S, I) => Math.floor(I.sfeer), doel: 70, loon: 300 },
-  { w: 'gijs', t: 'Leg een voetbalveld aan', z: 'We hebben elf man, twee varkens en geen talent. Het wordt ons jaar.', tel: n('zet:voetbal'), doel: 1, loon: 300 },
-  { w: 'roy', t: 'Bouw de dorpskerk', z: 'Het grootste werk van mijn leven. Als Herman maar van de toren afblijft.', tel: n('zet:kerk'), doel: 1, loon: 600 },
-  { w: 'herman', t: 'Kom op 24 inwoners', z: 'Nog een paar en we kunnen een polonaise met een bocht.', tel: (S, I) => I.bewoners, doel: 24, loon: 1000 },
+  { id: 'akkers', w: 'william', t: 'Leg 3 akkers aan', z: 'Zo, ben je ook eens wakker? Tik op Bouwen en leg drie akkers neer.', tel: n('zet:akker'), doel: 3, loon: 15 },
+  { id: 'poot', w: 'william', t: 'Poot 3 veldjes', z: 'Tik op een akker en stop er piepers in. Groene kant boven. Grapje, dat weet zo’n pieper zelf wel.', tel: n('poot'), doel: 3, loon: 10 },
+  { id: 'oogst-aard', w: 'william', t: 'Oogst 9 aardappelen', z: 'Even wachten. Niet eraan trekken, daar worden ze zenuwachtig van.', tel: n('oogst:aard'), doel: 9, loon: 20 },
+  { id: 'verkoop-aard', w: 'william', t: 'Verkoop 9 aardappelen', z: 'Kom maar brengen. Je vindt me bij Mensen. Ik ben die ene die wél werkt.', tel: n('verkoop:aard'), doel: 9, loon: 60 },
+  { id: 'hout-pan', w: 'grobouw', t: 'Haal 8 hout en 4 dakpannen', z: 'Jij gaat bouwen? Ha! Sorry. Nee, goed plan. Dit heb je nodig.', tel: (S) => Math.min(8, S.tel['koop:hout'] || 0) + Math.min(4, S.tel['koop:pan'] || 0), doel: 12, loon: 70 },
+  { id: 'huisje', w: 'herman', t: 'Bouw je houten huisje', z: 'Hebben jullie ook dorst? O ja, dat huis. Materiaal erbij en ik begin.', tel: n('zet:huisje'), doel: 1, loon: 90 },
+  { id: 'put', w: 'walter', t: 'Laat een put slaan', z: 'Je begint te ruiken. Tijd voor water.', tel: n('zet:put'), doel: 1, loon: 60 },
+  { id: 'tuin', w: 'zwaan', t: 'Plant 4 dingen in je tuin', z: 'Wat een kale boel. Zelfs de mollen zijn vertrokken.', tel: (S) => ['bloem', 'heg', 'berk', 'eik'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 4, loon: 50 },
+  { id: 'zitten', w: 'frenk', t: 'Zet een bank of stoel in huis', z: 'Zit je nou op een emmer? Tik op je huis, ga naar binnen en zet er iets fatsoenlijks neer.', tel: (S) => ['stoel', 'fauteuil', 'bank', 'hoekbank'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 1, loon: 60 },
+  { id: 'gezellig', w: 'zwaan', t: 'Maak het binnen gezellig', z: 'Het lijkt hier wel een wachtkamer. Haal 12 punten gezelligheid.', tel: (S, I) => Math.floor(I.gez), doel: 12, loon: 80 },
+  { id: 'bestrating', w: 'wassenberg', t: 'Leg 8 stukken bestrating', z: 'Ik ben net een laars kwijtgeraakt in je voortuin. Bestrating, nu.', tel: (S) => ['klinker', 'tegel', 'grind'].reduce((a, k) => a + (S.tel['zet:' + k] || 0), 0), doel: 8, loon: 70 },
+  { id: 'specie-lijm', w: 'roy', t: 'Haal 5 specie en 2 lijm', z: 'Eet de lijm niet op. Dat moet ik zeggen, van vorige keer.', tel: (S) => Math.min(5, S.tel['koop:specie'] || 0) + Math.min(2, S.tel['koop:lijm'] || 0), doel: 7, loon: 120 },
+  { id: 'steenhuis', w: 'herman', t: 'Bouw een stenen huis', z: 'Stenen en pannen bij Grobouw, specie en lijm bij Roy, drinken bij mij.', tel: n('zet:steenhuis'), doel: 1, loon: 150 },
+  { id: 'bewoners-4', w: 'walter', t: 'Krijg je eerste bewoners', z: 'Mensen komen pas als er water en sfeer is. Nu is er vooral jij. Zorg voor 4 inwoners.', tel: (S, I) => I.bewoners, doel: 4, loon: 100 },
+  { id: 'stal', w: 'herman', t: 'Bouw een varkensstal', z: 'Geert en Bart maken al ruzie over wie eerst mag. Zet snel een stal neer.', tel: n('zet:stal'), doel: 1, loon: 90 },
+  { id: 'big-geert', w: 'geert', t: 'Koop een big bij Geert', z: 'Ik heb de beste biggen van de Peel. Vraag maar na. Niet bij Bart.', tel: n('big:geert'), doel: 1, loon: 60 },
+  { id: 'varken-bart', w: 'bart', t: 'Verkoop een varken aan Bart', z: 'Verkoop hem aan mij. Niet voor het geld, puur om Geert te pesten.', tel: n('varken:bart'), doel: 1, loon: 80 },
+  { id: 'container', w: 'topslag', t: 'Zet een opslagcontainer neer', z: 'Je schuur puilt uit. Er zat net een kip in je dakpannen.', tel: n('zet:container'), doel: 1, loon: 90 },
+  { id: 'bieten', w: 'william', t: 'Oogst 12 bieten', z: 'Die bieten worden niet vanzelf gerooid!', tel: n('oogst:biet'), doel: 12, loon: 150 },
+  { id: 'tent', w: 'herman', t: 'Bouw de feesttent', z: 'Een tent! Want binnen heb je minder dorst dan buiten. Of andersom.', tel: n('zet:tent'), doel: 1, loon: 120 },
+  { id: 'feest', w: 'geert', t: 'Geef een dorpsfeest', z: 'Jij de piepers, wij het vlees. Vertel het de varkens niet. Tik op de tent.', tel: n('feest'), doel: 1, loon: 200 },
+  { id: 'friettent', w: 'hennie', t: 'Zet de friettent van Hennie neer', z: 'Een dorp zonder friet is gewoon een weiland met huizen.', tel: n('zet:friettent'), doel: 1, loon: 200 },
+  { id: 'bewoners-10', w: 'herman', t: 'Kom op 10 inwoners', z: 'Meer mensen, meer dorst. Bouwen maar.', tel: (S, I) => I.bewoners, doel: 10, loon: 250 },
+  { id: 'cafe', w: 'joep', t: 'Open het dorpscafé', z: 'Ik heb nog een tap staan. Vraag niet hoe ik eraan kom.', tel: n('zet:cafe'), doel: 1, loon: 300 },
+  { id: 'speeltuin', w: 'tieneke', t: 'Bouw een speeltuin', z: 'Al die kinderen hangen nu in mijn heg. Doe er iets aan!', tel: n('zet:speeltuin'), doel: 1, loon: 200 },
+  { id: 'sfeer', w: 'zwaan', t: 'Haal 70 sfeer', z: 'Bomen, lantaarns, bankjes. Alles om die varkenslucht te vergeten.', tel: (S, I) => Math.floor(I.sfeer), doel: 70, loon: 300 },
+  { id: 'voetbal', w: 'gijs', t: 'Leg een voetbalveld aan', z: 'We hebben elf man, twee varkens en geen talent. Het wordt ons jaar.', tel: n('zet:voetbal'), doel: 1, loon: 300 },
+  { id: 'kerk', w: 'roy', t: 'Bouw de dorpskerk', z: 'Het grootste werk van mijn leven. Als Herman maar van de toren afblijft.', tel: n('zet:kerk'), doel: 1, loon: 600 },
+  { id: 'bewoners-24', w: 'herman', t: 'Kom op 24 inwoners', z: 'Nog een paar en we kunnen een polonaise met een bocht.', tel: (S, I) => I.bewoners, doel: 24, loon: 1000 },
 ];
+// Volgorde van de opdrachten in versie 1. Nooit aanpassen: zo weet het spel waar oude dorpen gebleven waren.
+const TAAK_V1 = ['akkers', 'poot', 'oogst-aard', 'verkoop-aard', 'hout-pan', 'huisje', 'put', 'tuin', 'zitten', 'gezellig', 'bestrating', 'specie-lijm', 'steenhuis', 'bewoners-4', 'stal', 'big-geert', 'varken-bart', 'container', 'bieten', 'tent', 'feest', 'friettent', 'bewoners-10', 'cafe', 'speeltuin', 'sfeer', 'voetbal', 'kerk', 'bewoners-24'];
 const PRAAT = ['Houdoe!', 'Wie heeft er hier gebakken?', 'Ik ruik varkens. O nee, dat ben ik.', 'Zin in friet.', 'Niet tegen Tieneke zeggen.', 'Is het al vrijdag?', 'Mijn sok is nat.', 'Is het café al open?', 'WAT? IK HOOR NIKS, STRAALJAGER!', 'Wie heeft mijn kruiwagen?', 'Ik doe alsof ik werk.', 'Dat huis staat scheef.', 'Ge moet niks, ge mag alles.', 'Vroeger was hier alles bieten.', 'Ik ben de weg kwijt. Er is er maar één.'];
 const VARKENS = ['Karbonaadje', 'Spekkie', 'Knorretje Turbo', 'Sjonnie Speklap'];
 // Handeltjes van Joep: tekst en wat je krijgt

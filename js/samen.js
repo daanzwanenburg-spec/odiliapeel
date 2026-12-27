@@ -12,7 +12,7 @@ async function meldAan() {
 async function online(pad, opties = {}) { const w = await aanmelden(), r = await fetch(`${SAMEN.db.replace(/\/$/, '')}/${pad}.json?auth=${w.pas}`, { signal: AbortSignal.timeout(12000), ...opties }); if (!r.ok) throw Error('database ' + r.status); return r.json(); }
 const punten = () => Math.floor(I.bewoners * 10 + I.sfeer + Math.min(I.gez, 200) + S.taak * 20);
 async function verstuur() {
-  if (!samenAan() || !speelt || bezoek) return; const w = JSON.stringify({ dingen: S.dingen, binnen: S.binnen, kamer: S.kamer, taak: S.taak, kijk: S.kijk }), rij = { naam: S.naam, punten: punten(), mensen: I.bewoners, fase: fase(), kijk: S.kijk, t: { '.sv': 'timestamp' } }, k = w + rij.punten + S.naam; if (k === verstuurd) return;
+  if (!samenAan() || !speelt || bezoek) return; const w = JSON.stringify({ dingen: S.dingen, binnen: S.binnen, kamer: S.kamer, taak: S.taak, af: TAAK.slice(0, S.taak).map((t) => t.id), kijk: S.kijk }), rij = { naam: S.naam, punten: punten(), mensen: I.bewoners, fase: fase(), kijk: S.kijk, t: { '.sv': 'timestamp' } }, k = w + rij.punten + S.naam; if (k === verstuurd) return;
   try { const u = await aanmelden(); await online('', { method: 'PATCH', body: JSON.stringify({ ['lijst/' + u.id]: rij, ['dorp/' + u.id]: w }) }); verstuurd = k; } catch { }
 }
 // Gegevens van anderen worden eerst nagekeken en opgeschoond
@@ -31,7 +31,7 @@ Object.assign(DOE, {
   vrienden() { vrienden = null; toon(['vrienden']); haalVrienden(); }, ververs() { DOE.vrienden(); },
   async bezoek(i) {
     const v = vrienden?.[+i]; if (!v || bezoek) return; meld(`Onderweg naar ${v.naam}...`); let d; try { d = JSON.parse(await online('dorp/' + v.id)); if (!d) throw 0; } catch { return meld('Er doet niemand open. Probeer het zo nog eens.'); } if (bezoek) return;
-    while (race?.bezig) raceStap(.1); vonken = []; if (scene !== 'buiten') wissel('buiten'); bewaar(); const gast = nieuw(v.naam, kijkOk(d.kijk)); gast.taak = heel(d.taak, 0, TAAK.length); gast.kamer = heel(d.kamer, 0, 2); gast.dingen = dingenOk(d.dingen, 'buiten', FASE[fase(gast.taak)][2]); gast.binnen = dingenOk(d.binnen, 'binnen', KAMER[gast.kamer]);
+    while (race?.bezig) raceStap(.1); vonken = []; if (scene !== 'buiten') wissel('buiten'); bewaar(); const gast = nieuw(v.naam, kijkOk(d.kijk)); gast.taak = taakVan(d); gast.kamer = heel(d.kamer, 0, 2); gast.dingen = dingenOk(d.dingen, 'buiten', FASE[fase(gast.taak)][2]); gast.binnen = dingenOk(d.binnen, 'binnen', KAMER[gast.kamer]);
     bezoek = S; S = gast; document.body.classList.add('bezoek'); $('bezoeknaam').textContent = `Op bezoek bij ${v.naam}`; $('bezoekin').hidden = !S.dingen.some((o) => o.eigen); $('meld').hidden = true; poppen = []; wissel('buiten'); bezoekKnop();
   },
   gluur() { wissel(scene === 'buiten' ? 'binnen' : 'buiten'); bezoekKnop(); },
