@@ -22,3 +22,6 @@ De personages zijn echte mensen en bedrijven en de site is openbaar. Houd grappe
 
 ## Tijd
 Gebruik voor speltijd altijd `nu()` (tijd van de website, `js/bewaren.js`), nooit `Date.now()`. Een nieuw tijdveld dat in de toekomst kan liggen, hoort ook in `tijdHerstel`. Een nieuw bijzonder gebouw hoort in `BIJZONDER`.
+
+## Samenspel
+`project`, `week` en `streken` staan online onder `firebase-regels.json`; de eigenaar plakt die regels zelf in Firebase. Wijzig geen `id` in `PROJECT` en verschuif `WEEK` niet. Een ding met `win` is niet te koop; het aantal staat in `S.win`.

@@ -5,7 +5,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const HAAR = ['#2d2420', '#7a4a24', '#d9a441', '#c9742c', '#8d8d8d'], SHIRT = ['#d63a2f', '#2f6fae', '#3d8b4f', '#ffc93c', '#8a4f9e', '#33415c'];
 
 function nieuw(naam, kijk) {
-  return { v: 1, naam, kijk, eur: 120, mat: {}, tel: {}, vriend: {}, klets: {}, taak: 0, dingen: [], binnen: [], kamer: 0, id: 1, orders: [], orderT: 0, feestT: 0, gestart: nu() };
+  return { v: 1, naam, kijk, eur: 120, mat: {}, tel: {}, vriend: {}, klets: {}, taak: 0, dingen: [], binnen: [], kamer: 0, id: 1, orders: [], orderT: 0, feestT: 0, gestart: nu(), win: {}, prijs: {}, streek: {}, week: null };
 }
 function voorbeeld() { // dorpje achter het startscherm
   const s = nieuw('', { h: '#f0c29b', k: HAAR[1], s: 2, shirt: SHIRT[0] }), z = (k, x, y, r = 0, e = {}) => s.dingen.push({ id: s.id++, k, x, y, r, t: 0, ...e });
@@ -23,9 +23,9 @@ const fase = (i = S.taak) => { let f = 0; FASE.forEach((r, j) => { if (i >= r[1]
 const veld = () => scene === 'buiten' ? FASE[fase()][2] : KAMER[S.kamer];
 const lijst = () => scene === 'buiten' ? S.dingen : S.binnen;
 const maat = (o) => { const D = DING[o.k]; return o.r % 2 ? [D.d, D.w] : [D.w, D.d]; };
-const open = (w) => S.taak >= MENSEN[w].vanaf, kan = (k) => S.taak >= Math.max(DING[k].t || 0, MENSEN[DING[k].door].vanaf);
+const open = (w) => S.taak >= MENSEN[w].vanaf, overig = (k) => (S.win[k] || 0) - S.dingen.filter((o) => o.k === k).length, kan = (k) => DING[k].win ? overig(k) > 0 : S.taak >= Math.max(DING[k].t || 0, MENSEN[DING[k].door].vanaf);
 const hart = (w) => Math.min(5, Math.floor(Math.sqrt((S.vriend[w] || 0) / 4)));
-const prijs = (e, w) => Math.max(1, Math.round(e * (1 - hart(w) * .03)));
+const prijs = (e, w) => !e ? 0 : Math.max(1, Math.round(e * (1 - hart(w) * .03)));
 const tel = (k, a = 1) => { S.tel[k] = (S.tel[k] || 0) + a; };
 const totaal = () => Object.values(S.mat).reduce((a, b) => a + b, 0);
 function herbereken() {
@@ -91,7 +91,7 @@ function zet() {
   if (o) { o.x = x; o.y = y; o.r = r; delete o.scheef; stopBouw(); return; }
   const t = tekort(D.kost, D.door); if (t.length) { stopBouw(); return meld(mistTekst(t)); }
   betaal(D.kost, D.door); const nw = { id: S.id++, k, x, y, r, t: nu() }; if (D.wonen) { if (k === 'huisje' && !S.dingen.some((e) => e.eigen)) nw.eigen = 1; nw.t = 0; } if (k === 'stal') nw.big = []; if (D.door === 'herman' && (S.dorst || 0) >= 3) { nw.scheef = Math.random() < .5 ? -1 : 1; S.dorst = 0; setTimeout(() => meld('Herman: “Kaarsrecht!” Verplaats het gebouw om het recht te zetten.'), 600); }
-  lijst().push(nw); tel('zet:' + k); vriend(D.door); zweef(nw, `- € ${prijs(D.kost.eur, D.door)}`); if (D.w * D.d >= 4 && D.m === 'buiten') feestje(40); maakVrij();
+  lijst().push(nw); tel('zet:' + k); vriend(D.door); zweef(nw, D.win ? 'Hoera!' : `- € ${prijs(D.kost.eur, D.door)}`); if (D.w * D.d >= 4 && D.m === 'buiten') feestje(40); maakVrij();
   if (D.reeks) { klaar(); if (tekort(D.kost, D.door).length) { stopBouw(); meld('Je geld is op'); } } else stopBouw();
 }
 function maakVrij() { herbereken(); for (const p of [ik, ...poppen]) if (p && !vrij(Math.round(p.x), Math.round(p.y))) { const v = vrijePlek(); p.x = p.nx = v[0]; p.y = p.ny = v[1]; p.pad = []; } }
@@ -175,7 +175,7 @@ const knop = (a, t, c = '', x = '') => `<button data-a="${a}" class="${c}" ${x}>
 const kop = (w) => portret(MENSEN[w].kijk, tintH(MENSEN[w].kleur, 1.55));
 const harten = (w) => `<span class="harten" role="img" aria-label="Vriendschap ${hart(w)} van 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < hart(w) ? 'aan' : ''}">${ic('sfeer')}</i>`).join('')}</span>`;
 function dingKaart(k) { const D = DING[k], ok = kan(k); const p = [D.sfeer && `+${String(D.sfeer).replace('.', ',')} sfeer`, D.gez && `+${D.gez} gezelligheid`, D.huur && !(k === 'huisje' && !S.dingen.some((o) => o.eigen)) && `€ ${D.huur} per minuut`].filter(Boolean).join(' · ');
-  return `<button class="ding" data-a="bouw:${k}" ${ok ? '' : 'disabled'}><img src="${plaatje(k)}" alt=""><span><strong>${D.naam}</strong>${ok ? `${D.uit ? `<small>${D.uit}</small>` : ''}${p ? `<small class="plus">${p}</small>` : ''}${kostRij(D.kost, D.door)}` : `<small>Komt vrij bij opdracht ${Math.max(D.t || 0, MENSEN[D.door].vanaf) + 1}</small>`}</span></button>`; }
+  return `<button class="ding" data-a="bouw:${k}" ${ok ? '' : 'disabled'}><img src="${plaatje(k)}" alt=""><span><strong>${D.naam}</strong>${ok ? `${D.uit ? `<small>${D.uit}</small>` : ''}${p ? `<small class="plus">${p}</small>` : ''}${D.win ? `<small class="plus">Gewonnen! Nog ${overig(k)} te plaatsen</small>` : kostRij(D.kost, D.door)}` : D.win ? `<small>${S.win[k] ? 'Staat in je dorp' : D.win}</small>` : `<small>Komt vrij bij opdracht ${Math.max(D.t || 0, MENSEN[D.door].vanaf) + 1}</small>`}</span></button>`; }
 let bouwTab = 'herman';
 const VEEG = `<button class="ding veeg" data-a="opruimen">${ic('kruis')}<span><strong>Bestrating weghalen</strong><small>Klinkers, tegels en grind. Je krijgt de helft terug.</small></span></button>`;
 const teller = (t, einde) => `<span data-t="${t}">${einde}</span>`;
@@ -244,11 +244,13 @@ function knoppen() { $('f-event').hidden = !S.ev; if (S.ev) { const w = EVENT[S.
 /* ---------- Poppetjes ---------- */
 const vrij = (x, y) => { const n = veld(); return x >= 0 && y >= 0 && x < n && y < n && !vol[y * n + x]; };
 function vrijePlek() { const n = veld(); for (let i = 0; i < 200; i++) { const x = Math.floor(Math.random() * n), y = Math.floor(Math.random() * n); if (vrij(x, y)) return [x, y]; } for (let i = 0; i < n * n; i++) if (!vol[i]) return [i % n, Math.floor(i / n)]; return [0, 0]; }
-const varkenKijk = {}; function vangVarken(p) { const a = 5 + Math.floor(Math.random() * 11); S.eur += a; tel('gevangen'); meld(kiesUit(['Hebbes! Het varken had', 'Het varken geeft zich over en betaalt', 'Gevangen met een snoekduik. Vindersloon:']) + ` € ${a}`); [p.x, p.y] = vrijePlek(); p.nx = p.x; p.ny = p.y; p.pad = []; klaar(); }
+let gasten = []; // losgelaten varkens en kabouters: { soort, bij } (bij = in het dorp van een ander)
+const varkenKijk = {}; function vangVarken(p) { if (p.gast) return vangGast(p); const a = 5 + Math.floor(Math.random() * 11); S.eur += a; tel('gevangen'); meld(kiesUit(['Hebbes! Het varken had', 'Het varken geeft zich over en betaalt', 'Gevangen met een snoekduik. Vindersloon:']) + ` € ${a}`); [p.x, p.y] = vrijePlek(); p.nx = p.x; p.ny = p.y; p.pad = []; klaar(); }
 function maakPop(e) { const [x, y] = vrijePlek(); return { x, y, nx: x, ny: y, pad: [], wacht: Math.random() * 4, f: Math.random() * 9, ...e }; }
 function vulPoppen() {
   const oud = poppen; poppen = []; if (bezoek) poppen.push(maakPop({ naam: S.naam, kijk: S.kijk })); if (scene === 'binnen') return; for (const w of Object.keys(MENSEN)) if (open(w)) poppen.push(oud.find((p) => p.w === w) || maakPop({ w, kijk: MENSEN[w].kijk }));
-  if (S.taak >= 6) poppen.push(oud.find((p) => p.varken) || maakPop({ varken: 1, kijk: varkenKijk }));
+  if (S.taak >= 6) poppen.push(oud.find((p) => p.varken && !p.gast) || maakPop({ varken: 1, kijk: varkenKijk }));
+  if (!bezoek || gasten.some((e) => e.bij)) for (const e of gasten) if (!!e.bij === !!bezoek) poppen.push(oud.find((p) => p.gast === e) || maakPop({ gast: e, [e.soort === 'varken' ? 'varken' : 'kab']: 1, kijk: varkenKijk }));
   const r = Math.min(10, I.bewoners - 1); for (let i = 0; i < r; i++) poppen.push(oud.find((p) => p.i === i) || maakPop({ i, kijk: { h: ['#f0c29b', '#8d5a3a', '#e8b48c', '#c68a5e'][i % 4], k: HAAR[(i * 3) % 5], s: 1 + i % 3, shirt: SHIRT[(i * 2 + 1) % 6] } }));
 }
 const kiesUit = (l) => l[Math.floor(Math.random() * l.length)];
@@ -304,7 +306,7 @@ function frame(tm) {
   V.sort((a, b) => a[0] - b[0]);
   for (const [, s, o, e] of V) {
     if (s === 0) { const sp = sprite(o.k, variant(o), o.r, niv(o)), [x, y] = iso(o.x, o.y); if (o.scheef) { const [w, d] = maat(o), [a, b] = iso(o.x + w / 2, o.y + d / 2); q.save(); q.translate(a, b); q.rotate(o.scheef * .1); q.drawImage(sp.c, x - a + sp.x, y - b + sp.y, sp.w, sp.h); q.restore(); } else q.drawImage(sp.c, x + sp.x, y + sp.y, sp.w, sp.h); }
-    else if (s === 1) { const [x, y] = iso(o.x + .5, o.y + .5); if (o.varken) { g = q; varken(o.x + .5, o.y + .5 - (o.loopt ? Math.abs(Math.sin(o.f * 12)) * .06 : 0), 1); } else pop(q, x, y, o.kijk, o.f, o.loopt, o === ik); }
+    else if (s === 1) { const [x, y] = iso(o.x + .5, o.y + .5); if (o.varken) { g = q; varken(o.x + .5, o.y + .5 - (o.loopt ? Math.abs(Math.sin(o.f * 12)) * .06 : 0), 1); } else if (o.kab) { const sp = sprite('kabouter'), [a, b] = iso(o.x, o.y); q.drawImage(sp.c, a + sp.x, b + sp.y - (o.loopt ? Math.abs(Math.sin(o.f * 12)) * 3 : 0), sp.w, sp.h); } else pop(q, x, y, o.kijk, o.f, o.loopt, o === ik); }
     else if (s === 2) { const sp = sprite(o), [x, y] = iso(...e); q.drawImage(sp.c, x + sp.x, y + sp.y, sp.w, sp.h); }
     else { g = q; const x = -2.9, y = o.y, c = MENSEN[o.w].kleur; blok(x, y, .12, .75, 1.5, .62, c); blok(x + .02, y + 1.5, .12, .71, .45, .42, tintH(c, .9)); voor(y + 1.96, x + .08, x + .66, .3, .5, '#bfe6f0'); for (const z of [.3, 1.5]) { const [a, b] = iso(x + .75, y + z, .1); q.fillStyle = '#23282c'; q.beginPath(); q.ellipse(a, b, 4, 5, 0, 0, 7); q.fill(); } const [a, b] = iso(x + .76, y + 1.42, .32); q.save(); q.transform(1, -.5, 0, 1, a, b); q.fillStyle = '#fff'; q.font = '7px "Lilita One",sans-serif'; q.textAlign = 'left'; q.fillText(MENSEN[o.w].kort, 0, 0, 43); q.restore(); }
   }
@@ -351,8 +353,8 @@ function tikOp(sx, sy, soort) {
   const [wx, wy] = naarWereld(sx, sy);
   const p = poppen.filter((e) => { const [x, y] = iso(e.x + .5, e.y + .5); return Math.abs(wx - x) < 12 && wy < y + 4 && wy > y - 36; }).sort((a, b) => b.x + b.y - a.x - a.y)[0];
   const o = lijst().filter((e) => !DING[e.k].grond && !DING[e.k].plat && raakt(e, wx, wy)).sort((a, b) => { const m = (e) => { const [w, d] = maat(e); return e.x + e.y + (w + d) / 2; }; return m(b) - m(a); })[0];
-  if (bezoek) { if (p) zeg(p, p.naam ? kiesUit(['Welkom! Schoenen uit.', 'Ge komt toch niks lenen?', 'Niet aankomen, hè!', 'Mooier dan bij jou, hè?']) : p.varken ? 'Knor!' : roep(p)); else if (tx >= 0 && ty >= 0 && tx < n && ty < n) route(ik, tx, ty); return; }
-  if (p && !(o && rijp(o))) { if (p.w) toon(['mens', p.w, Math.floor(Math.random() * 5)]); else if (p.varken) vangVarken(p); else zeg(p, roep(p)); return; }
+  if (bezoek) { if (p) zeg(p, p.naam ? kiesUit(['Welkom! Schoenen uit.', 'Ge komt toch niks lenen?', 'Niet aankomen, hè!', 'Mooier dan bij jou, hè?']) : p.varken ? 'Knor!' : p.kab ? '...' : roep(p)); else if (tx >= 0 && ty >= 0 && tx < n && ty < n) route(ik, tx, ty); return; }
+  if (p && !(o && rijp(o))) { if (p.w) toon(['mens', p.w, Math.floor(Math.random() * 5)]); else if (p.varken || p.kab) vangVarken(p); else zeg(p, roep(p)); return; }
   if (o) { if (o.k === 'akker') { if (rijp(o)) DOE.oogst(o.id); else toon(['akker', o.id]); return; } if (!o.bouw && huur(o) >= 5) { const h = Math.floor(huur(o)); S.eur += h; o.t = nu(); zweef(o, '+ € ' + h); klaar(); return; } return toon(o.eigen ? ['eigen'] : o.k === 'stal' ? ['stal', o.id] : o.k === 'tent' ? ['tent', o.id] : ['ding', o.id]); }
   if (tx < 0 || ty < 0 || tx >= n || ty >= n) return sluit(); if (blad) return sluit();
   const pv = pave[ty * n + tx], al = Math.round(ik.x) === tx && Math.round(ik.y) === ty; if (pv && al) return toon(['ding', pv.id]); route(ik, tx, ty);
@@ -363,7 +365,7 @@ let zeker = false; const keuze = { haar: 1, stijl: 2, shirt: 0 };
 function kiezer() { const k = { h: '#f0c29b', k: HAAR[keuze.haar], s: keuze.stijl, shirt: SHIRT[keuze.shirt] }; $('ikkop').innerHTML = portret(k, '#cfe8f2'); const r = (w, l, f, naam) => l.map((c, i) => `<button type="button" data-a="kies:${w},${i}" class="kleur ${keuze[w] === i ? 'aan' : ''}" ${f(c)} aria-label="${naam} ${i + 1}" aria-pressed="${keuze[w] === i}"></button>`).join(''); $('k-haar').innerHTML = r('haar', HAAR, (c) => `style="background:${c}"`, 'Haarkleur'); $('k-shirt').innerHTML = r('shirt', SHIRT, (c) => `style="background:${c}"`, 'Shirt'); $('k-stijl').innerHTML = ['Kaal', 'Kort', 'Vol', 'Lang'].map((c, i) => `<button type="button" data-a="kies:stijl,${i}" class="stijl ${keuze.stijl === i ? 'aan' : ''}" aria-pressed="${keuze.stijl === i}">${c}</button>`).join(''); }
 function begin() { scene = 'buiten'; document.body.classList.remove('binnen', 'bouwt'); document.body.classList.add('intro'); sluit(); poppen = []; S = voorbeeld(); herbereken(); vulPoppen(); const o = laad(), kp = o ? null : kopieen()[0], oud = kp && kopieInfo(kp); $('verder').hidden = !(o || oud); if (o || oud) $('verder').textContent = o ? `Verder met het dorp van ${o.naam}` : `Zet het dorp van ${oud.naam} terug`; $('begin').className = o ? 'licht' : ''; $('begin').textContent = o ? 'Nieuw dorp beginnen' : 'Begin met bouwen'; zeker = false; kiezer(); startCam(); }
 function start() { tijdHerstel(S); speelt = true; verouderd = false; if (bezoek) { bezoek = null; document.body.classList.remove('bezoek'); } document.body.classList.remove('intro'); poppen = []; jetT = nu() + 6e4; wissel('buiten'); bewaar(); }
-document.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { bouwTab = t.dataset.tab; return toon(blad, true); } const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, r] = b.dataset.a.split(':'), p = r ? r.split(',') : []; if (bezoek && !['gluur', 'naarhuis', 'sluit'].includes(a)) return; if (a === 'blad') toon(p); else DOE[a](...p); });
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { bouwTab = t.dataset.tab; return toon(blad, true); } const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, r] = b.dataset.a.split(':'), p = r ? r.split(',') : []; if (bezoek && !['gluur', 'naarhuis', 'sluit', 'streken', 'haaluit'].includes(a)) return; if (a === 'blad') toon(p); else DOE[a](...p); });
 $('start').addEventListener('submit', (e) => { e.preventDefault(); DOE.begin(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modus ? stopBouw() : sluit(); });
 addEventListener('resize', formaat); addEventListener('pagehide', bewaar); document.addEventListener('visibilitychange', () => { if (document.hidden) bewaar(); else bijwerken(); }); addEventListener('focus', bijwerken); addEventListener('pointerdown', bijwerken, true); setInterval(() => { if (!document.hidden) { bewaar(); if (speelt) dagKopie(); } }, 15000);

@@ -67,3 +67,8 @@ textarea{resize:none;font-size:16px}
 .nieuws{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
 .bekers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.bekers div{display:grid;gap:8px}.bekers svg{width:100%;max-height:110px}.bekers button{padding-inline:4px}
 .veeg .ic{width:40px;height:40px;justify-self:center;color:var(--rood)}
+.keus{display:grid;grid-template-columns:repeat(3,1fr);background:var(--vlak);border-radius:14px;padding:4px;gap:4px}.keus button{background:none;color:var(--ink);box-shadow:none;padding:6px 4px;font-size:15px}.keus .aan{background:var(--geel)}
+.werk{position:relative;height:190px;background:#b9dc8f;border-radius:16px;overflow:hidden}.werk img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}.werk img:first-child{filter:grayscale(1) brightness(1.15);opacity:.45}
+.meter{height:12px;border-radius:6px;background:#e6d8ba;overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;background:var(--groen);border-radius:6px}.lever{display:grid;gap:8px;border-bottom:1px solid #e6d8ba;padding-bottom:12px}
+.stand{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px}.stand.ik{background:var(--geel)}.stand b{font:400 20px/1 "Lilita One",sans-serif}
+#vriendknop{top:calc(3px + env(safe-area-inset-top));min-height:35px;padding:4px 16px}

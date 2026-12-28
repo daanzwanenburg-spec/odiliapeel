@@ -13,6 +13,41 @@
         ".write": "auth != null && auth.uid === $u",
         ".validate": "newData.isString() && newData.val().length < 100000"
       }
+    },
+    "project": {
+      ".read": "auth != null",
+      "$p": {
+        "$u": {
+          ".write": "auth != null && auth.uid === $u && newData.exists() && $p.matches(/^p[0-9][0-9]?$/)",
+          ".validate": "newData.hasChildren(['t']) && (!data.exists() || now - data.child('t').val() >= 6000)",
+          "t": { ".validate": "newData.val() === now" },
+          "$m": { ".validate": "$m.matches(/^[a-z]{2,8}$/) && newData.isNumber() && newData.val() >= 0 && (data.exists() ? newData.val() >= data.val() && newData.val() <= data.val() + 50 : newData.val() <= 50)" }
+        }
+      }
+    },
+    "week": {
+      "$w": {
+        ".read": "auth != null",
+        "$u": {
+          ".write": "auth != null && auth.uid === $u && newData.exists() && $w === 'w' + ((now + 262800000 - (now + 262800000) % 604800000) / 604800000)",
+          ".validate": "newData.hasChildren(['n', 't']) && (!data.exists() || now - data.child('t').val() >= 25000)",
+          "n": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 600 + (data.exists() ? data.val() : 0)" },
+          "t": { ".validate": "newData.val() === now" },
+          "$x": { ".validate": false }
+        }
+      }
+    },
+    "streken": {
+      "$doel": {
+        ".read": "auth != null && auth.uid === $doel",
+        "$van": {
+          ".write": "auth != null && auth.uid === $van && $van !== $doel && newData.exists() && root.child('lijst/' + $doel).exists()",
+          ".validate": "newData.hasChildren(['soort', 't']) && (!data.exists() || now - data.child('t').val() >= 14400000)",
+          "soort": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,10}$/)" },
+          "t": { ".validate": "newData.val() === now" },
+          "$x": { ".validate": false }
+        }
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 5;
+const VERSIE = 6;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
@@ -104,6 +104,13 @@ const DING = {
   vliegveld: { groei: 1, naam: 'Vliegveldje', door: 'wassenberg', t: 54, m: 'buiten', w: 5, d: 3, h: 1.6, kost: { eur: 400000, steen: 50, specie: 25, hout: 20 }, huur: 600, sfeer: 30, uit: 'In Volkel zijn ze er nog stil van.' },
   goudbiet: { naam: 'De Gouden Biet', door: 'william', t: 58, m: 'buiten', w: 2, d: 2, h: 3.2, kost: { eur: 800000, steen: 50, specie: 25, lijm: 15, biet: 20 }, sfeer: 120, vast: 1, uit: 'Niet vanzelf gerooid.' },
   fontein: { naam: 'Fontein', door: 'walter', t: 41, m: 'buiten', w: 2, d: 2, h: 1.3, kost: { eur: 6000, steen: 15, specie: 8 }, sfeer: 25, vast: 1, uit: 'Een put met verbeelding.' },
+  // Alleen te winnen (win): samen gebouwd of verdiend in de weekstrijd
+  reuzenbiet: { win: 'Bouw mee aan De Reuzenbiet', naam: 'De Reuzenbiet', door: 'william', m: 'buiten', w: 3, d: 3, h: 4.2, vast: 1, kost: { eur: 0 }, sfeer: 40, uit: 'Samen gerooid. Niet vanzelf.' },
+  frietpan: { win: 'Bouw mee aan de grootste frietpan', naam: 'Grootste frietpan', door: 'hennie', m: 'buiten', w: 3, d: 3, h: 2.6, vast: 1, kost: { eur: 0 }, sfeer: 45, uit: 'Zwemmen op eigen risico.' },
+  station: { win: 'Bouw mee aan Station Odiliapeel', naam: 'Station Odiliapeel', door: 'grobouw', m: 'buiten', w: 4, d: 3, h: 2.6, vast: 1, kost: { eur: 0 }, sfeer: 50, uit: 'De trein heeft een beetje vertraging. Sinds 1873.' },
+  bekergoud: { win: 'Word eerste in de weekstrijd', naam: 'Gouden beker', door: 'gijs', m: 'buiten', w: 1, d: 1, h: 1.3, vast: 1, kost: { eur: 0 }, sfeer: 15, uit: 'Voor de allerbeste. Van deze week.' },
+  bekerzilver: { win: 'Word tweede in de weekstrijd', naam: 'Zilveren beker', door: 'gijs', m: 'buiten', w: 1, d: 1, h: 1.3, vast: 1, kost: { eur: 0 }, sfeer: 10, uit: 'Bijna!' },
+  bekerbrons: { win: 'Word derde in de weekstrijd', naam: 'Bronzen beker', door: 'gijs', m: 'buiten', w: 1, d: 1, h: 1.3, vast: 1, kost: { eur: 0 }, sfeer: 7, uit: 'Ook een beker. Echt waar.' },
   kabouter: { naam: 'Tuinkabouter', door: 'zwaan', t: 29, m: 'buiten', w: 1, d: 1, h: .8, kost: { eur: 250 }, sfeer: 5, reeks: 1, uit: 'Kijkt altijd jouw kant op.' },
   klinker: { naam: 'Rode klinkers', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Klassieke straat.' },
   tegel: { naam: 'Grijze tegels', door: 'wassenberg', m: 'buiten', grond: 1, w: 1, d: 1, h: 0, kost: { eur: 5 }, sfeer: .5, reeks: 1, uit: 'Strakke stoep of plein.' },
@@ -251,10 +258,31 @@ const DAG = [
   ['groei', 'Laat een gebouw verbeteren', 1, 32], ['koop:boods', 'Haal 20 boodschappen bij Ton', 20, 30], ['vreten', 'Eet 10 stukken vlees bij de Knoeris Hoeve', 1, 34], ['fik', 'Stook 2 fikkies met Poetje', 2, 36], ['balletje', 'Speel 4 keer balletje-balletje', 4, 38], ['opvoeren', 'Laat Marijn iets opvoeren', 1, 33],
 ];
 // Hiervan telt in de ranglijst alleen de sfeer van de eerste mee
-const BIJZONDER = ['goudbiet', 'vliegveld', 'kermis', 'brouwerij', 'camping', 'brandweer', 'coop', 'garage', 'knoeris', 'kraam', 'fontein', 'kerk', 'voetbal', 'speeltuin', 'cafe', 'winkel', 'friettent', 'tent'];
+const BIJZONDER = ['reuzenbiet', 'frietpan', 'station', 'goudbiet', 'vliegveld', 'kermis', 'brouwerij', 'camping', 'brandweer', 'coop', 'garage', 'knoeris', 'kraam', 'fontein', 'kerk', 'voetbal', 'speeltuin', 'cafe', 'winkel', 'friettent', 'tent'];
+// Samen bouwen: één project tegelijk, voor alle spelers. Id's nooit wijzigen (staan online), nieuwe achteraan toevoegen.
+const PROJECT = [
+  { id: 'p1', w: 'william', ding: 'reuzenbiet', t: 'De Reuzenbiet', z: 'Een biet zo groot dat ze hem in Volkel op de radar zien. En nee, die rooit zichzelf ook niet.', nodig: { biet: 2500, steen: 1200, specie: 600 } },
+  { id: 'p2', w: 'hennie', ding: 'frietpan', t: 'De grootste frietpan', z: 'Eén pan voor heel Brabant. Zeg “patat” en je mag erin.', nodig: { aard: 5000, hout: 1500, vlees: 600 } },
+  { id: 'p3', w: 'grobouw', ding: 'station', t: 'Station Odiliapeel', z: 'Er is geen spoor en geen trein. Maar een station hebben we straks wel.', nodig: { steen: 3500, hout: 2500, lijm: 800 } },
+];
+const DEEL = 1 / 3; // zoveel van elk materiaal mag één speler hooguit leveren
+// Weekstrijd: elke week de volgende. WEEK1 is de week van 28 december 2026.
+const WEEK1 = 2974, WEEK = [
+  { tel: 'oogst:biet', w: 'william', t: 'Wie rooit de meeste bieten?', z: 'Die bieten worden niet vanzelf gerooid! Deze week telt elke biet.', wat: 'bieten' },
+  { tel: 'gevangen', w: 'geert', t: 'Wie vangt de meeste varkens?', z: 'Ze lopen overal los. Bart zegt dat het de mijne zijn. Ik zeg dat het die van Bart zijn.', wat: 'gevangen' },
+  { tel: 'oogst:aard', w: 'hennie', t: 'Wie oogst de meeste aardappelen?', z: 'Friet begint op het land. En eindigt bij mij.', wat: 'aardappelen' },
+  { tel: 'racewin', w: 'gijs', t: 'Wie wint de meeste varkensraces?', z: 'Een hele week racen. Ik heb alvast zakdoekjes gekocht.', wat: 'gewonnen' },
+];
+// Streken bij een ander. Er gaat nooit iets kapot en niemand raakt iets kwijt.
+const STREEK = {
+  varken: { t: 'Varkens loslaten', z: 'Drie varkens rennen door het dorp. Vangen levert ze geld op.', n: 3, doe: 'Er rennen drie varkens rond', in: 'heeft drie varkens losgelaten in je dorp! Vang ze voor een vindersloon.' },
+  kabouter: { t: 'Kabouterplaag', z: 'Acht kabouters gaan er wandelen. Ze kijken iedereen aan.', n: 8, doe: 'Acht kabouters wandelen naar binnen', in: 'heeft acht wandelende kabouters gestuurd! Vang ze, voordat ze gaan staren.' },
+  polonaise: { t: 'Polonaise sturen', z: 'Het hele dorp moet meedoen. Ook wie niet wil.', n: 0, doe: 'POLONAISE!', in: 'heeft een polonaise door je dorp gestuurd! Niemand kon ontsnappen.' },
+};
 // Per versie wat er nieuw is; spelers zien alles sinds hun vorige bezoek
 const NIEUWS = {
   3: ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'],
+  6: ['<strong>Samen bouwen:</strong> lever met alle spelers spullen voor De Reuzenbiet. Iedereen die meehelpt, krijgt er zelf een.', '<strong>Weekstrijd:</strong> elke week een andere wedstrijd, met een beker voor de top 3.', '<strong>Streken:</strong> ga bij iemand op bezoek en laat varkens of kabouters los. Er gaat niks kapot.', 'Je vindt het allemaal onder <strong>Vrienden</strong>.'],
   5: ['<strong>Eerlijke klok:</strong> het spel kijkt niet meer naar de klok van je telefoon. Vooruitzetten helpt dus niet meer. Alles wat je gebouwd hebt, blijft staan.', '<strong>Eerlijke punten:</strong> van elk bijzonder gebouw telt de sfeer in de ranglijst één keer. Een hele akker vol Gouden Bieten is mooi, maar levert geen extra punten op.'],
   4: ['<strong>Draaien:</strong> gebouwen kunnen nu helemaal rond, met een echte achterkant. Tik op een gebouw en kies Draai.', '<strong>Bestrating weghalen:</strong> ga naar Bouwen, Wassenberg en kies Bestrating weghalen.', '<strong>Coop en garage:</strong> die bouwt Herman nu.'],
 };

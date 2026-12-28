@@ -10,6 +10,7 @@ Geen installatie of bouwstap nodig: het zijn gewone webbestanden.
 | `js/sprites.js` | Alle tekeningen |
 | `js/game.js` | Het spel zelf |
 | `js/samen.js` | Ranglijst en op bezoek gaan |
+| `js/samenspel.js` | Samen bouwen, weekstrijd en streken |
 | `js/instellingen.js` | Koppeling met de Firebase-database |
 | `firebase-regels.json` | Beveiligingsregels, plak deze in Firebase bij Realtime Database, tabblad Rules |
 

@@ -10,6 +10,7 @@ try { const t = JSON.parse(lees(SLEUTEL))?.klok; if (Number.isFinite(t)) klok.ba
 const nu = () => Math.round(klok.basis + performance.now() - klok.tik);
 function zetKlok(t) { if (!Number.isFinite(t)) return; if (!klok.echt || Math.abs(t - nu()) > 2000) { klok.basis = t; klok.tik = performance.now(); } klok.echt = true; if (speelt) { tijdHerstel(S); if (bezoek) tijdHerstel(bezoek); } }
 async function haalTijd() { try { const r = await fetch('index.html?klok=' + Math.random().toString(36).slice(2), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) }); zetKlok(Date.parse(r.headers.get('date'))); } catch { } }
+const weekNr = () => Math.floor((nu() + 262800000) / 6048e5); // weken vanaf maandag; dezelfde som staat in firebase-regels.json
 const dagNr = (d) => { const [j, m, t] = String(d).split('-').map(Number); return Date.UTC(j, m - 1, t); };
 // Tijden die door een verzette klok in de toekomst liggen, gaan terug naar nu. Er verdwijnt niets uit het dorp.
 function tijdHerstel(s) {
@@ -17,7 +18,7 @@ function tijdHerstel(s) {
   for (const o of s.dingen) { c(o, 't'); c(o, 's'); for (const b of o.big || []) c(b, 's'); if (o.bouw) o.bouw = Math.min(o.bouw, T + (o.duur || GROEI.tijd[(o.n || 1) - 1] * 1000)); }
   for (const k in s.klets) if (s.klets[k] > T) s.klets[k] = 0;
   if (s.feestT > T + 18e4) s.feestT = 0; if (s.evT > T + 9e4) s.evT = T; if (s.orderT > T + 9e4) s.orderT = T; c(s, 'gestart');
-  const dag = dagNr(dagNaam(0)); if (s.dag && dagNr(s.dag.d) > dag) s.dag = null; if (dagNr(s.reeksDag) > dag) { s.reeks = 0; s.reeksDag = ''; }
+  const dag = dagNr(dagNaam(0)); if (s.dag && dagNr(s.dag.d) > dag) s.dag = null; if (s.week?.nr > weekNr()) s.week = null; if (dagNr(s.reeksDag) > dag) { s.reeks = 0; s.reeksDag = ''; }
 }
 
 // Welke opdracht is aan de beurt? Gaat op naam (id), zodat opdrachten ertussen of eruit kunnen.
@@ -31,7 +32,7 @@ function herstel(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d) || !Array.isArray(d.dingen)) return null;
   const s = { ...nieuw('', null), ...structuredClone(d), v: 1 }, getal = (v, r) => Number.isFinite(v) ? v : r, obj = (v) => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   s.naam = String(d.naam || 'Naamloos').slice(0, 16); s.kijk = obj(d.kijk).shirt ? s.kijk : { h: '#f0c29b', k: '#7a4a24', s: 2, shirt: '#d63a2f' };
-  s.eur = Math.max(0, getal(d.eur, 0)); s.taak = taakVan(d); s.kamer = Math.max(0, Math.min(KAMER.length - 1, Math.floor(getal(d.kamer, 0)))); for (const k of ['tel', 'vriend', 'klets', 'mat']) s[k] = obj(s[k]);
+  s.eur = Math.max(0, getal(d.eur, 0)); s.taak = taakVan(d); s.kamer = Math.max(0, Math.min(KAMER.length - 1, Math.floor(getal(d.kamer, 0)))); for (const k of ['tel', 'vriend', 'klets', 'mat', 'win', 'prijs', 'streek']) s[k] = obj(s[k]);
   const weg = obj(s.weg); s.weg = { dingen: [], binnen: [], mat: { ...obj(weg.mat) } };
   for (const l of ['dingen', 'binnen']) {
     const goed = []; const zet = (o, terug) => { if (!o || typeof o !== 'object') return; const k = HERNOEMD[o.k] || o.k, n = { ...o, k }; if (!Object.hasOwn(DING, k) || !Number.isInteger(o.x) || !Number.isInteger(o.y) || (terug && goed.some((e) => rakenElkaar(e, n)))) return s.weg[l].push(o); if (k === 'stal' && !Array.isArray(n.big)) n.big = []; if (n.gewas && !Object.hasOwn(GEWAS, n.gewas)) n.gewas = null; if ('n' in n) { n.n = Math.floor(+n.n); if (!DING[k].groei || !(n.n > 1)) delete n.n; else n.n = Math.min(5, n.n); } goed.push(n); };
