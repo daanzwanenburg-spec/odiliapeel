@@ -1,6 +1,6 @@
 // Spelverloop, kaart en bediening
 const $ = (i) => document.getElementById(i), cv = $('kaart'), q = cv.getContext('2d');
-const nu = () => Date.now(), rust = matchMedia('(prefers-reduced-motion:reduce)');
+const rust = matchMedia('(prefers-reduced-motion:reduce)');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), geld = (v) => Math.floor(v).toLocaleString('nl-NL');
 const HAAR = ['#2d2420', '#7a4a24', '#d9a441', '#c9742c', '#8d8d8d'], SHIRT = ['#d63a2f', '#2f6fae', '#3d8b4f', '#ffc93c', '#8a4f9e', '#33415c'];
 
@@ -41,7 +41,7 @@ const niv = (o) => o.n || 1, stalMax = (o) => 2 + niv(o) * 2, hoog = (o) => DING
 const perMin = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist ? 0 : D.huur * GROEI.huur[niv(o) - 1]; };
 function groeiKost(o) { const D = DING[o.k], n = niv(o); if (!D.groei || o.eigen || n > 4) return null; const k = { eur: D.huur ? Math.round(D.huur * GROEI.prijs[n - 1] / 10) * 10 : GROEI.vast[n - 1] }; for (const [m, v] of Object.entries(D.kost)) if (m !== 'eur') k[m] = Math.min(60, Math.ceil(v * GROEI.mat[n - 1])); if (o.k === 'container') k.lijm = 2 * n; return k; }
 function werkAf() { let t = 0; for (const o of S.dingen) if (o.bouw && nu() >= o.bouw) { const h = Math.floor(huur(o)); S.eur += h; if (DING[o.k].huur) o.t = nu(); o.n = Math.min(5, niv(o) + 1); delete o.bouw; delete o.duur; delete o.op; t++; if (scene === 'buiten') zweef(o, 'Niveau ' + o.n); meld(`${DING[o.k].naam} is nu niveau ${o.n}!`); } if (t) { feestje(60); klaar(); } }
-const huur = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist || !o.t ? 0 : Math.min(60, (nu() - o.t) / 6e4) * perMin(o) * I.bonus; };
+const huur = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist || !o.t ? 0 : Math.max(0, Math.min(60, (nu() - o.t) / 6e4)) * perMin(o) * I.bonus; };
 const kasHuur = () => S.dingen.reduce((a, o) => a + huur(o), 0);
 const rijp = (o) => o.gewas && nu() >= o.s + o.d;
 const plantTijd = (k) => GEWAS[k].tijd * 1000 / (I.putten ? 2 : 1);
@@ -150,10 +150,10 @@ function nieuwEvent() { if (S.ev || S.taak < 2) return; if (!S.evT) { S.evT = nu
 let race = null, beker = null;
 const inzetten = () => S.taak >= 29 ? [100, 1000] : [10, 50], opvoerPrijs = (o) => Math.max(200, Math.round((GROEI.prijs[niv(o) - 1] * (DING[o.k].huur || 30)) / 100) * 10);
 // Dagopdrachten
-const dagNaam = (d) => { const t = new Date(nu()); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; };
+const dagNaam = (d) => { const [j, m, t] = new Date(nu()).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' }).split('-').map(Number), x = new Date(Date.UTC(j, m - 1, t + d)); return `${x.getUTCFullYear()}-${x.getUTCMonth() + 1}-${x.getUTCDate()}`; };
 const dagVoort = (q) => Math.max(0, Math.min(q.doel, (S.tel[q.k] || 0) - q.s)), reeksNu = () => [dagNaam(0), dagNaam(-1)].includes(S.reeksDag) ? S.reeks || 0 : 0;
 const dagLoon = () => Math.round(Math.max(60, S.dag.loon || 0) * (1 + Math.min(10, reeksNu()) * .1));
-function nieuweDag() { if (S.taak < 6 || S.dag?.d === dagNaam(0)) return; const l = DAG.filter((q) => S.taak >= q[3]), q = []; while (q.length < 3) { const [k, , doel] = l.splice(Math.floor(Math.random() * l.length), 1)[0]; q.push({ k, doel, s: S.tel[k] || 0 }); } S.dag = { d: dagNaam(0), q, loon: Math.round(I.min * 3) }; klaar(); }
+function nieuweDag() { if (S.taak < 6 || S.dag?.d === dagNaam(0) || dagNr(S.dag?.d) > dagNr(dagNaam(0))) return; const l = DAG.filter((q) => S.taak >= q[3]), q = []; while (q.length < 3) { const [k, , doel] = l.splice(Math.floor(Math.random() * l.length), 1)[0]; q.push({ k, doel, s: S.tel[k] || 0 }); } S.dag = { d: dagNaam(0), q, loon: Math.round(I.min * 3) }; klaar(); }
 const RAAK = ['stopt om te poepen', 'ziet een eikel', 'zwaait naar het publiek', 'loopt de verkeerde kant op', 'ligt op zijn rug', 'ruikt friet'];
 function raceStap(dt) {
   if (!race?.bezig) return; race.t -= dt; if (race.t < 0) { race.t = .5; race.v = race.v.map(() => .35 + Math.random() * 1.5); if (Math.random() < .5) { const i = Math.floor(Math.random() * 4); race.v[i] = Math.random() < .3 ? -.4 : 0; race.roep = `${VARKENS[i]} ${kiesUit(RAAK)}!`; } }
@@ -362,7 +362,7 @@ function tikOp(sx, sy, soort) {
 let zeker = false; const keuze = { haar: 1, stijl: 2, shirt: 0 };
 function kiezer() { const k = { h: '#f0c29b', k: HAAR[keuze.haar], s: keuze.stijl, shirt: SHIRT[keuze.shirt] }; $('ikkop').innerHTML = portret(k, '#cfe8f2'); const r = (w, l, f, naam) => l.map((c, i) => `<button type="button" data-a="kies:${w},${i}" class="kleur ${keuze[w] === i ? 'aan' : ''}" ${f(c)} aria-label="${naam} ${i + 1}" aria-pressed="${keuze[w] === i}"></button>`).join(''); $('k-haar').innerHTML = r('haar', HAAR, (c) => `style="background:${c}"`, 'Haarkleur'); $('k-shirt').innerHTML = r('shirt', SHIRT, (c) => `style="background:${c}"`, 'Shirt'); $('k-stijl').innerHTML = ['Kaal', 'Kort', 'Vol', 'Lang'].map((c, i) => `<button type="button" data-a="kies:stijl,${i}" class="stijl ${keuze.stijl === i ? 'aan' : ''}" aria-pressed="${keuze.stijl === i}">${c}</button>`).join(''); }
 function begin() { scene = 'buiten'; document.body.classList.remove('binnen', 'bouwt'); document.body.classList.add('intro'); sluit(); poppen = []; S = voorbeeld(); herbereken(); vulPoppen(); const o = laad(), kp = o ? null : kopieen()[0], oud = kp && kopieInfo(kp); $('verder').hidden = !(o || oud); if (o || oud) $('verder').textContent = o ? `Verder met het dorp van ${o.naam}` : `Zet het dorp van ${oud.naam} terug`; $('begin').className = o ? 'licht' : ''; $('begin').textContent = o ? 'Nieuw dorp beginnen' : 'Begin met bouwen'; zeker = false; kiezer(); startCam(); }
-function start() { speelt = true; verouderd = false; if (bezoek) { bezoek = null; document.body.classList.remove('bezoek'); } document.body.classList.remove('intro'); poppen = []; jetT = nu() + 6e4; wissel('buiten'); bewaar(); }
+function start() { tijdHerstel(S); speelt = true; verouderd = false; if (bezoek) { bezoek = null; document.body.classList.remove('bezoek'); } document.body.classList.remove('intro'); poppen = []; jetT = nu() + 6e4; wissel('buiten'); bewaar(); }
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { bouwTab = t.dataset.tab; return toon(blad, true); } const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [a, r] = b.dataset.a.split(':'), p = r ? r.split(',') : []; if (bezoek && !['gluur', 'naarhuis', 'sluit'].includes(a)) return; if (a === 'blad') toon(p); else DOE[a](...p); });
 $('start').addEventListener('submit', (e) => { e.preventDefault(); DOE.begin(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modus ? stopBouw() : sluit(); });

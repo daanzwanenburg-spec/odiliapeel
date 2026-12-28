@@ -3,6 +3,23 @@ const SLEUTEL = 'odiliapeel-1', KOPIE = 'odiliapeel-kopie', KAPOT = 'odiliapeel-
 const lees = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let opslagOk = true, verouderd = false, bezoek = null; // bezoek = eigen dorp, zolang je bij iemand anders kijkt
 
+// De klok. Het spel gebruikt de tijd van de website, niet die van de telefoon: die kun je vooruitzetten.
+// Zonder verbinding loopt de tijd door vanaf het laatst bewaarde moment, zolang het spel open staat.
+const klok = { basis: Date.now(), tik: performance.now(), echt: false };
+try { const t = JSON.parse(lees(SLEUTEL))?.klok; if (Number.isFinite(t)) klok.basis = t; } catch { }
+const nu = () => Math.round(klok.basis + performance.now() - klok.tik);
+function zetKlok(t) { if (!Number.isFinite(t)) return; if (!klok.echt || Math.abs(t - nu()) > 2000) { klok.basis = t; klok.tik = performance.now(); } klok.echt = true; if (speelt) { tijdHerstel(S); if (bezoek) tijdHerstel(bezoek); } }
+async function haalTijd() { try { const r = await fetch('index.html?klok=' + Math.random().toString(36).slice(2), { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) }); zetKlok(Date.parse(r.headers.get('date'))); } catch { } }
+const dagNr = (d) => { const [j, m, t] = String(d).split('-').map(Number); return Date.UTC(j, m - 1, t); };
+// Tijden die door een verzette klok in de toekomst liggen, gaan terug naar nu. Er verdwijnt niets uit het dorp.
+function tijdHerstel(s) {
+  if (!klok.echt || !s) return; const T = nu(), c = (o, k) => { if (o[k] > T) o[k] = T; };
+  for (const o of s.dingen) { c(o, 't'); c(o, 's'); for (const b of o.big || []) c(b, 's'); if (o.bouw) o.bouw = Math.min(o.bouw, T + (o.duur || GROEI.tijd[(o.n || 1) - 1] * 1000)); }
+  for (const k in s.klets) if (s.klets[k] > T) s.klets[k] = 0;
+  if (s.feestT > T + 18e4) s.feestT = 0; if (s.evT > T + 9e4) s.evT = T; if (s.orderT > T + 9e4) s.orderT = T; c(s, 'gestart');
+  const dag = dagNr(dagNaam(0)); if (s.dag && dagNr(s.dag.d) > dag) s.dag = null; if (dagNr(s.reeksDag) > dag) { s.reeks = 0; s.reeksDag = ''; }
+}
+
 // Welke opdracht is aan de beurt? Gaat op naam (id), zodat opdrachten ertussen of eruit kunnen.
 function taakVan(d) {
   const af = Array.isArray(d.af) ? d.af : TAAK_V1.slice(0, Math.max(0, Math.floor(+d.taak) || 0));
@@ -30,7 +47,7 @@ function laad() {
 }
 function bewaar() {
   if (!speelt || bezoek || verouderd) return;
-  try { S.spel = VERSIE; S.af = TAAK.slice(0, S.taak).map((t) => t.id); localStorage.setItem(SLEUTEL, JSON.stringify(S)); opslagOk = true; } catch { opslagOk = false; }
+  try { S.spel = VERSIE; S.klok = nu(); S.af = TAAK.slice(0, S.taak).map((t) => t.id); localStorage.setItem(SLEUTEL, JSON.stringify(S)); opslagOk = true; } catch { opslagOk = false; }
 }
 // Reservekopieën: per soort een paar, zodat een dagkopie nooit de kopie van vóór een update verdringt
 const KOPIES = { update: ['Van vóór een update', 3], dag: ['Dagelijkse kopie', 3], wissel: ['Van vóór een ander dorp', 3] };
@@ -42,10 +59,11 @@ function maakKopie(soort) {
 function kopieBijStart() { // vóórdat deze versie iets opslaat
   const ruw = lees(SLEUTEL); if (!ruw) return; let spel = 0; try { spel = JSON.parse(ruw)?.spel || 1; } catch { } if (spel !== VERSIE) return maakKopie('update'); dagKopie();
 }
-function dagKopie() { if (!kopieen().some((k) => nu() - k.t < 20 * 36e5)) maakKopie('dag'); }
+function dagKopie() { if (!kopieen().some((k) => Math.abs(nu() - k.t) < 20 * 36e5)) maakKopie('dag'); }
 const kopieInfo = (k) => { let s = null; try { s = herstel(JSON.parse(k.d)); } catch { } return s; };
 const wanneer = (t) => new Date(t).toLocaleString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 // Staat het spel twee keer open, dan telt het venster waarin het laatst gespeeld is
+document.addEventListener('visibilitychange', () => { if (!document.hidden) haalTijd(); }); addEventListener('online', haalTijd); setInterval(() => { if (!document.hidden) haalTijd(); }, 3e5); haalTijd();
 addEventListener('storage', (e) => { if (e.key === SLEUTEL && speelt) verouderd = true; });
 function bijwerken() { if (!verouderd || document.hidden) return; verouderd = false; if (bezoek) { bezoek = laad() || bezoek; return; } const d = laad(); if (d) { S = d; start(); } }

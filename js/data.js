@@ -1,5 +1,5 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 4;
+const VERSIE = 5;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
@@ -250,8 +250,11 @@ const DAG = [
   ['opjagen', 'Laat Tieneke 2 keer schreeuwen', 2, 6], ['race', 'Doe mee aan 4 varkensraces', 4, 8], ['racewin', 'Win een varkensrace', 1, 8], ['varken', 'Verkoop 4 varkens', 4, 16], ['feest', 'Geef een dorpsfeest', 1, 20],
   ['groei', 'Laat een gebouw verbeteren', 1, 32], ['koop:boods', 'Haal 20 boodschappen bij Ton', 20, 30], ['vreten', 'Eet 10 stukken vlees bij de Knoeris Hoeve', 1, 34], ['fik', 'Stook 2 fikkies met Poetje', 2, 36], ['balletje', 'Speel 4 keer balletje-balletje', 4, 38], ['opvoeren', 'Laat Marijn iets opvoeren', 1, 33],
 ];
+// Hiervan telt in de ranglijst alleen de sfeer van de eerste mee
+const BIJZONDER = ['goudbiet', 'vliegveld', 'kermis', 'brouwerij', 'camping', 'brandweer', 'coop', 'garage', 'knoeris', 'kraam', 'fontein', 'kerk', 'voetbal', 'speeltuin', 'cafe', 'winkel', 'friettent', 'tent'];
 // Per versie wat er nieuw is; spelers zien alles sinds hun vorige bezoek
 const NIEUWS = {
   3: ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'],
+  5: ['<strong>Eerlijke klok:</strong> het spel kijkt niet meer naar de klok van je telefoon. Vooruitzetten helpt dus niet meer. Alles wat je gebouwd hebt, blijft staan.', '<strong>Eerlijke punten:</strong> van elk bijzonder gebouw telt de sfeer in de ranglijst één keer. Een hele akker vol Gouden Bieten is mooi, maar levert geen extra punten op.'],
   4: ['<strong>Draaien:</strong> gebouwen kunnen nu helemaal rond, met een echte achterkant. Tik op een gebouw en kies Draai.', '<strong>Bestrating weghalen:</strong> ga naar Bouwen, Wassenberg en kies Bestrating weghalen.', '<strong>Coop en garage:</strong> die bouwt Herman nu.'],
 };

@@ -19,3 +19,6 @@ Mensen spelen dit spel echt. Hun dorp staat alleen in de localStorage van hun ei
 
 ## Echte mensen
 De personages zijn echte mensen en bedrijven en de site is openbaar. Houd grappen vriendelijk: geen beschuldigingen (zoals oplichting of brandstichting), en niets over iemands gezondheid of lichaam.
+
+## Tijd
+Gebruik voor speltijd altijd `nu()` (tijd van de website, `js/bewaren.js`), nooit `Date.now()`. Een nieuw tijdveld dat in de toekomst kan liggen, hoort ook in `tijdHerstel`. Een nieuw bijzonder gebouw hoort in `BIJZONDER`.
