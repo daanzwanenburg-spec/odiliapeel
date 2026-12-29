@@ -1,5 +1,5 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 7;
+const VERSIE = 8;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
@@ -305,6 +305,7 @@ const STREEK = {
 };
 // Per versie wat er nieuw is; spelers zien alles sinds hun vorige bezoek
 const NIEUWS = {
+  8: ['<strong>Het strafbankje:</strong> Tieneke controleert de ranglijst. Een dorp dat niet kan kloppen, doet niet meer mee voor de punten en de bekers.', '<strong>Eerlijkere weekstrijd:</strong> vanaf de volgende oogstweek tellen per 45 seconden hooguit 50 akkers mee.'],
   3: ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'],
   7: ['<strong>Meer ruimte:</strong> je kavel is meteen 4 tegels breder en dieper, en je kunt grond bijkopen onder Bouwen.', '<strong>RKSV Odiliapeel:</strong> bouw de kantine van Joost Bens en speel thuiswedstrijden.', '<strong>Atelier:</strong> Frans Geenen maakt kunst van je spullen. Een fortuin waard, of € 3.', '<strong>Schapendag:</strong> elke zaterdag lopen er overal schapen en is het markt.'],
   6: ['<strong>Samen bouwen:</strong> lever met alle spelers spullen voor De Reuzenbiet. Iedereen die meehelpt, krijgt er zelf een.', '<strong>Weekstrijd:</strong> elke week een andere wedstrijd, met een beker voor de top 3.', '<strong>Streken:</strong> ga bij iemand op bezoek en laat varkens of kabouters los. Er gaat niks kapot.', 'Je vindt het allemaal onder <strong>Vrienden</strong>.'],

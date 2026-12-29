@@ -4,7 +4,7 @@ const SV = { '.sv': 'timestamp' }, keus = (w) => `<div class="keus" role="group"
 const foutTekst = (e) => /401|403/.test(e.message) ? 'Dit gaat bijna open. Herman zoekt de sleutel nog.' : 'Er is geen verbinding. Probeer het zo nog eens.';
 const naamVan = (id) => id === wie?.id ? 'Jij' : esc(vrienden?.find((v) => v.id === id)?.naam || 'Onbekende bouwvakker');
 const getal = (v) => Math.max(0, Math.floor(+v) || 0), zet2 = (pad, d) => online(pad, { method: 'PUT', body: JSON.stringify(d) });
-async function namen() { if (!vrienden) { const d = await online('lijst') || {}; if (!vrienden) vrienden = Object.entries(d).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: v.naam.slice(0, 16), punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, FASE.length - 1), kijk: kijkOk(v.kijk), t: +v.t || 0 })).sort((a, b) => b.punten - a.punten); } }
+async function namen() { if (!vrienden) { const l = await leesLijst(); vrienden ||= l; } }
 
 /* ---------- Samen bouwen ---------- */
 const maxDeel = (P, m) => Math.ceil(P.nodig[m] * DEEL), inleg = (P, id, m) => Math.min(maxDeel(P, m), getal(projecten?.[P.id]?.[id]?.[m]));
@@ -31,22 +31,24 @@ BLAD.samen = () => {
 
 /* ---------- Weekstrijd ---------- */
 const strijd = (nr) => WEEK[(((nr - WEEK1) % WEEK.length) + WEEK.length) % WEEK.length], weekEinde = () => (weekNr() + 1) * 6048e5 - 262800000;
-function mijnWeek() { const nr = weekNr(), k = strijd(nr).tel; if (S.week?.nr !== nr) S.week = { nr, s: S.tel[k] || 0 }; return Math.max(0, (S.tel[k] || 0) - S.week.s); }
+// Vanaf week 2975 telt een oogst mee tot 50 akkers per 45 seconden, anders wint wie de meeste akkers heeft
+const telStrijd = (nr) => nr > WEEK1 ? strijd(nr).tel.replace('oogst:', 'strijd:') : strijd(nr).tel;
+function mijnWeek() { const nr = weekNr(), k = telStrijd(nr); if (S.week?.nr !== nr) S.week = { nr, s: S.tel[k] || 0 }; return Math.max(0, (S.tel[k] || 0) - S.week.s); }
 const rang = (d) => Object.entries(d || {}).map(([id, v]) => ({ id, n: getal(v?.n), t: +v?.t || 0 })).filter((v) => v.n > 0).sort((a, b) => b.n - a.n || a.t - b.t);
 let weekUit = null, weekT = -1e9; // wat er online staat en wanneer dat is verstuurd
 async function stuurWeek() {
-  if (!klok.echt) return; const nr = weekNr(), n = mijnWeek(); if (weekUit?.nr !== nr) { const w = await aanmelden(); weekUit = { nr, n: getal((await online(`week/w${nr}/${w.id}`))?.n) }; } if (n === weekUit.n || performance.now() - weekT < 27e3) return;
+  if (!klok.echt || S.straf) return; const nr = weekNr(), n = mijnWeek(); if (weekUit?.nr !== nr) { const w = await aanmelden(); weekUit = { nr, n: getal((await online(`week/w${nr}/${w.id}`))?.n) }; } if (n === weekUit.n || performance.now() - weekT < 27e3) return;
   const naar = Math.min(n, weekUit.n + 600); weekT = performance.now(); await zet2(`week/w${nr}/${wie.id}`, { n: naar, t: SV }); weekUit = { nr, n: naar };
 }
 async function vorigeWeek() { // na afloop verandert de uitslag niet meer
-  const nr = weekNr() - 1, id = 'w' + nr; if (!klok.echt || nr < WEEK1 || S.prijs[id] !== undefined) return; await aanmelden(); const l = rang(await online('week/' + id)); if (!speelt || bezoek || S.prijs[id] !== undefined) return; const i = l.findIndex((v) => v.id === wie.id); S.prijs[id] = i + 1;
+  const nr = weekNr() - 1, id = 'w' + nr; if (!klok.echt || nr < WEEK1 || S.prijs[id] !== undefined) return; await aanmelden(); const l = []; if (!S.straf) for (const v of rang(await online('week/' + id))) { if (l.length > 2) break; if (v.id === wie.id || !(await keur(v.id).catch(() => ({}))).straf) l.push(v); } if (!speelt || bezoek || S.prijs[id] !== undefined) return; const i = l.findIndex((v) => v.id === wie.id); S.prijs[id] = i + 1;
   if (i >= 0 && i < 3) { const k = ['bekergoud', 'bekerzilver', 'bekerbrons'][i], e = Math.round(Math.max(300, I.min * 10) / (i + 1)); S.win[k] = (S.win[k] || 0) + 1; S.eur += e; postvak.push(['gewonnen', k, `Je bent ${['eerste', 'tweede', 'derde'][i]} geworden in de weekstrijd met ${geld(l[i].n)} ${strijd(nr).wat}! ${['De beker is van jou. Gijs huilt van trots.', 'Zilver! Dat is goud zonder de zenuwen.', 'Brons! Past mooi bij bijna alles.'][i]} Je krijgt ook € ${geld(e)}.`]); } klaar();
 }
-async function haalWeek() { const nr = weekNr(); try { await stuurWeek(); } catch (e) { if (!/401/.test(e.message)) throw e; } standen = { nr, d: await online('week/w' + nr) || {} }; }
+async function haalWeek() { const nr = weekNr(); try { await stuurWeek(); } catch (e) { if (!/401/.test(e.message)) throw e; } const d = await online('week/w' + nr) || {}; for (const v of rang(d).slice(0, 6)) if (v.id !== wie.id && (await keur(v.id).catch(() => ({}))).straf) delete d[v.id]; standen = { nr, d }; }
 BLAD.week = () => {
   const h = keus('week'); if (spelFout) return ['Weekstrijd', h + `<p class="let">${spelFout}</p><div class="rij">${knop('week', 'Opnieuw proberen')}</div>`]; if (!standen || standen.nr !== weekNr()) return ['Weekstrijd', h + '<p>De scheidsrechter telt nog even...</p>'];
-  const W = strijd(standen.nr), eigen = mijnWeek(), l = rang({ ...standen.d, ...(wie && eigen ? { [wie.id]: { n: eigen, t: standen.d[wie.id]?.t || nu() } } : {}) }), e = weekEinde() - nu(), d = Math.floor(e / 864e5), volgende = strijd(standen.nr + 1);
-  return ['Weekstrijd', `${h}<div class="regel">${kop(W.w)}<span><strong>${W.t}</strong><small>${W.z}</small></span></div><p>Nog ${d ? `${d} ${d === 1 ? 'dag' : 'dagen'} en ${Math.floor(e % 864e5 / 36e5)} uur` : duur(e)}. De top 3 wint een beker voor in het dorp.</p>${l.length ? l.map((v, i) => `<div class="stand ${v.id === wie?.id ? 'ik' : ''}"><b>${i + 1}</b><strong>${naamVan(v.id)}</strong><span>${geld(v.n)} ${W.wat}</span></div>`).join('') : '<p>Nog niemand heeft gescoord. Dit is je kans.</p>'}${eigen ? '' : '<p>Jij staat nog op nul. Dat kan beter.</p>'}<small>Volgende week: ${volgende.t.toLowerCase()}</small>`];
+  const W = strijd(standen.nr), eigen = mijnWeek(), l = rang({ ...standen.d, ...(wie && eigen && !S.straf ? { [wie.id]: { n: eigen, t: standen.d[wie.id]?.t || nu() } } : {}) }), e = weekEinde() - nu(), d = Math.floor(e / 864e5), volgende = strijd(standen.nr + 1);
+  return ['Weekstrijd', `${h}<div class="regel">${kop(W.w)}<span><strong>${W.t}</strong><small>${W.z}</small></span></div>${W.tel.startsWith('oogst:') && standen.nr > WEEK1 ? '<p>Per 45 seconden tellen hooguit 50 akkers mee. De rest is voor de lol.</p>' : ''}${S.straf ? '<p class="let">Je zit op het strafbankje en doet niet mee.</p>' : ''}<p>Nog ${d ? `${d} ${d === 1 ? 'dag' : 'dagen'} en ${Math.floor(e % 864e5 / 36e5)} uur` : duur(e)}. De top 3 wint een beker voor in het dorp.</p>${l.length ? l.map((v, i) => `<div class="stand ${v.id === wie?.id ? 'ik' : ''}"><b>${i + 1}</b><strong>${naamVan(v.id)}</strong><span>${geld(v.n)} ${W.wat}</span></div>`).join('') : '<p>Nog niemand heeft gescoord. Dit is je kans.</p>'}${eigen ? '' : '<p>Jij staat nog op nul. Dat kan beter.</p>'}<small>Volgende week: ${volgende.t.toLowerCase()}</small>`];
 };
 
 /* ---------- Streken ---------- */
@@ -64,7 +66,7 @@ async function open2(b, haal) { const eerst = b === 'samen' ? !projecten : !stan
 Object.assign(DOE, {
   samen() { return open2('samen', haalProjecten); }, week() { return open2('week', haalWeek); },
   async geef(m) {
-    const P = huidig(), a = P && kanGeven(P, m); if (!a || bezigGeven) return; bezigGeven = true; toon(['samen'], true); const D = S, voor = getal(projecten[P.id]?.[wie.id]?.[m]); let gelukt = false, fout = '';
+    const P = huidig(), a = P && kanGeven(P, m); if (!a || bezigGeven) return; if (S.straf) return meld('Herman: “Alleen eerlijke stenen. Deze zijn nog warm van het kopiëren.”'); bezigGeven = true; toon(['samen'], true); const D = S, voor = getal(projecten[P.id]?.[wie.id]?.[m]); let gelukt = false, fout = '';
     try { await zet2(`project/${P.id}/${wie.id}`, { ...projecten[P.id]?.[wie.id], [m]: voor + a, t: SV }); gelukt = true; } catch (e) { fout = e.message; }
     try { await haalProjecten(); if (!gelukt) gelukt = getal(projecten[P.id]?.[wie.id]?.[m]) >= voor + a; else if (getal(projecten[P.id]?.[wie.id]?.[m]) < voor + a) (projecten[P.id] ||= {})[wie.id] = { ...projecten[P.id]?.[wie.id], [m]: voor + a }; } catch { if (gelukt) (projecten[P.id] ||= {})[wie.id] = { ...projecten[P.id]?.[wie.id], [m]: voor + a }; }
     if (gelukt) { D.mat[m] = Math.max(0, (D.mat[m] || 0) - a); if (D === S) { tel('geef', a); vriend(P.w); klaar(); } meld(`${a} ${MAT[m].naam.toLowerCase()} gebracht. ${kiesUit(['Er wordt geklapt!', 'Herman tilt mee. Met de ogen.', 'Wat een held.', 'Niemand helpt met uitladen.'])}`); } else meld(/401/.test(fout) ? 'Rustig aan! Even wachten met de volgende lading.' : 'Er is geen verbinding. Je hebt alles nog.');
@@ -75,7 +77,7 @@ Object.assign(DOE, {
   async wraak(id) { sluit(); try { await namen(); } catch { } const i = vrienden?.findIndex((v) => v.id === id) ?? -1; if (i < 0) return meld('De dader is spoorloos verdwenen'); await DOE.bezoek(i); if (bezoek) toon(['streken']); },
 });
 const tel2 = (k) => { bezoek.tel[k] = (bezoek.tel[k] || 0) + 1; }; // tellen in je eigen dorp terwijl je op bezoek bent
-async function rondje() { if (!speelt || bezoek || document.hidden || !klok.echt) return; for (const f of [vorigeWeek, stuurWeek, haalStreken]) try { await f(); } catch { } }
+async function rondje() { if (!speelt || bezoek || document.hidden || !klok.echt) return; strafCheck(); for (const f of [vorigeWeek, stuurWeek, haalStreken]) try { await f(); } catch { } }
 if (samenAan()) {
   setInterval(rondje, 45000); setInterval(() => { if (!speelt || bezoek || blad || modus || !postvak.length) return; const b = postvak.shift(); if (b[0] === 'streek') { if (scene !== 'buiten') wissel('buiten'); uitvoeren(b[3]); } else feestje(140); toon(b); }, 1500); setTimeout(rondje, 6000);
   setTimeout(() => { if (speelt && !bezoek) haalProjecten().catch(() => { }); }, 12000); setInterval(() => { if (speelt && !bezoek && !document.hidden) haalProjecten().then(() => { if (blad?.[0] === 'samen') toon(['samen'], true); }).catch(() => { }); }, 12e4);

@@ -5,7 +5,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const HAAR = ['#2d2420', '#7a4a24', '#d9a441', '#c9742c', '#8d8d8d'], SHIRT = ['#d63a2f', '#2f6fae', '#3d8b4f', '#ffc93c', '#8a4f9e', '#33415c'];
 
 function nieuw(naam, kijk) {
-  return { v: 1, naam, kijk, eur: 120, mat: {}, tel: {}, vriend: {}, klets: {}, taak: 0, dingen: [], binnen: [], kamer: 0, id: 1, orders: [], orderT: 0, feestT: 0, gestart: nu(), win: {}, prijs: {}, streek: {}, week: null, grond: 0, schapen: [], wol: 0, kunst: [], markt: null };
+  return { v: 1, naam, kijk, eur: 120, mat: {}, tel: {}, vriend: {}, klets: {}, taak: 0, dingen: [], binnen: [], kamer: 0, id: 1, orders: [], orderT: 0, feestT: 0, gestart: nu(), win: {}, prijs: {}, streek: {}, week: null, straf: 0, grond: 0, schapen: [], wol: 0, kunst: [], markt: null };
 }
 function voorbeeld() { // dorpje achter het startscherm
   const s = nieuw('', { h: '#f0c29b', k: HAAR[1], s: 2, shirt: SHIRT[0] }), z = (k, x, y, r = 0, e = {}) => s.dingen.push({ id: s.id++, k, x, y, r, t: 0, ...e });
@@ -40,6 +40,7 @@ function herbereken() {
 const niv = (o) => o.n || 1, stalMax = (o) => 2 + niv(o) * 2, hoog = (o) => DING[o.k].h + extraHoog(o.k, niv(o));
 const perMin = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist ? 0 : D.huur * GROEI.huur[niv(o) - 1]; };
 function groeiKost(o) { const D = DING[o.k], n = niv(o); if (!D.groei || o.eigen || n > 4) return null; const k = { eur: D.huur ? Math.round(D.huur * GROEI.prijs[n - 1] / 10) * 10 : GROEI.vast[n - 1] }; for (const [m, v] of Object.entries(D.kost)) if (m !== 'eur') k[m] = Math.min(60, Math.ceil(v * GROEI.mat[n - 1])); if (o.k === 'container') k.lijm = 2 * n; return k; }
+function telVak(g, op) { const t = Math.floor(nu() / 45e3); if (S.vak?.t !== t) S.vak = { t, n: 0 }; if (S.vak.n++ < 50) tel('strijd:' + g, op); }
 function werkAf() { let t = 0; for (const o of S.dingen) if (o.bouw && nu() >= o.bouw) { const h = Math.floor(huur(o)); S.eur += h; if (DING[o.k].huur) o.t = nu(); o.n = Math.min(5, niv(o) + 1); delete o.bouw; delete o.duur; delete o.op; t++; if (scene === 'buiten') zweef(o, 'Niveau ' + o.n); meld(`${DING[o.k].naam} is nu niveau ${o.n}!`); } if (t) { feestje(60); klaar(); } }
 const huur = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist || !o.t ? 0 : Math.max(0, Math.min(60, (nu() - o.t) / 6e4)) * perMin(o) * I.bonus; };
 const kasHuur = () => S.dingen.reduce((a, o) => a + huur(o), 0);
@@ -110,7 +111,7 @@ const DOE = {
   big(w) { const st = S.dingen.find((o) => o.k === 'stal' && o.big.length < stalMax(o)); if (!st) return meld(S.dingen.some((o) => o.k === 'stal') ? 'Je stal zit vol' : 'Laat Herman eerst een stal bouwen'); if (S.eur < prijs(BIG.prijs, w)) return meld('Niet genoeg geld'); if ((S.mat.biet || 0) < BIG.voer) return meld(`Een big heeft ${BIG.voer} bieten nodig als voer`); S.eur -= prijs(BIG.prijs, w); S.mat.biet -= BIG.voer; st.big.push({ s: nu() }); tel('big:' + w); vriend(w); klaar(); },
   varken(w) { for (const st of S.dingen) if (st.k === 'stal') { const i = st.big.findIndex(bigRijp); if (i >= 0) { st.big.splice(i, 1); const p = varkenPrijs(w); S.eur += p; tel('varken:' + w); tel('varken'); vriend(w, 2); meld(`${MENSEN[w].kort} betaalt € ${p}`); return klaar(); } } meld('Je hebt geen volgroeid varken'); },
   poot(k, id) { const vs = S.dingen.filter((o) => o.k === 'akker' && !o.gewas && (id === 'alle' || o.id === +id)); let a = 0; for (const o of vs) { if (S.eur < GEWAS[k].zaad) break; S.eur -= GEWAS[k].zaad; o.gewas = k; o.s = nu(); o.d = plantTijd(k); a++; } if (!vs.length) return; if (!a) return meld('Geen geld voor pootgoed. William helpt je wel.'); tel('poot', a); if (id !== 'alle' || a === vs.length) sluit(); klaar(); },
-  oogst(id) { let a = 0, vl = false; const dubbel = S.as; for (const o of S.dingen) if (o.k === 'akker' && rijp(o) && (id === 'alle' || o.id === +id)) { const op = GEWAS[o.gewas].oogst * (dubbel ? 2 : 1); if (plek() < op) { vl = true; break; } S.mat[o.gewas] = (S.mat[o.gewas] || 0) + op; tel('oogst:' + o.gewas, op); zweef(o, '+' + op); o.gewas = null; a++; } if (a) S.as = false; if (vl) meld('Je opslag is vol. Verkoop eerst wat bij William.'); sluit(); klaar(); },
+  oogst(id) { let a = 0, vl = false; const dubbel = S.as; for (const o of S.dingen) if (o.k === 'akker' && rijp(o) && (id === 'alle' || o.id === +id)) { const op = GEWAS[o.gewas].oogst * (dubbel ? 2 : 1); if (plek() < op) { vl = true; break; } S.mat[o.gewas] = (S.mat[o.gewas] || 0) + op; tel('oogst:' + o.gewas, op); telVak(o.gewas, op); zweef(o, '+' + op); o.gewas = null; a++; } if (a) S.as = false; if (vl) meld('Je opslag is vol. Verkoop eerst wat bij William.'); sluit(); klaar(); },
   innen() { let a = 0; for (const o of S.dingen) { const h = Math.floor(huur(o)); if (h > 0) { zweef(o, '+ € ' + h); a += h; o.t = nu(); } } S.eur += a; klaar(); },
   taak() { const T = TAAK[S.taak]; if (!T || T.tel(S, I) < T.doel) return; const f = fase(); S.eur += T.loon; vriend(T.w, 3); const was = Object.keys(MENSEN).filter(open); S.taak++; feestje(); const g2 = fase(), erbij = Object.keys(MENSEN).filter((w) => open(w) && !was.includes(w)); if (g2 > f) { maakVrij(); vulPoppen(); klaar(); toon(['fase', g2]); } else { vulPoppen(); klaar(); toon(['taken']); } if (erbij.length) meld(`Nieuw in het dorp: ${erbij.map((w) => MENSEN[w].kort).join(' en ')}`); },
   klets(w) { const t = 4e4 - (nu() - (S.klets[w] || 0)); if (t > 0) return meld(`${MENSEN[w].kort} is uitgepraat. Voor nu.`); S.klets[w] = nu(); tel('klets'); vriend(w); blad = ['mens', w, 1 + Math.floor(Math.random() * 4)]; klaar(); },
@@ -259,6 +260,7 @@ function vulPoppen() {
 }
 const kiesUit = (l) => l[Math.floor(Math.random() * l.length)];
 function roep(p) { // wie 'roept' heeft staan, roept meestal de vaste kreet
+  if (S.straf && Math.random() < .7) return kiesUit(['Valsspeler!', 'Heb je deze huizen gekopieerd?', 'Herman kent dit dorp niet eens!', 'Tieneke weet het al. Dus iedereen weet het.', 'Mijn buurman heeft precies hetzelfde huis. Alle 357.', 'Foei!']);
   if (MENSEN[p.w]?.roept) return Math.random() < .7 ? MENSEN[p.w].zegt[0] : kiesUit(PRAAT); return kiesUit(PRAAT);
 }
 function zeg(p, t) { if (p.schaap) t = kiesUit(['Bèh.', 'Bèèèh!', 'Mèh.', 'Bèh?']); p.zegt = t; p.zt = performance.now() + 3500; }

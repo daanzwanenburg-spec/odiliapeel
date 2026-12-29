@@ -25,3 +25,9 @@ Gebruik voor speltijd altijd `nu()` (tijd van de website, `js/bewaren.js`), nooi
 
 ## Samenspel
 `project`, `week` en `streken` staan online onder `firebase-regels.json`; de eigenaar plakt die regels zelf in Firebase. Wijzig geen `id` in `PROJECT` en verschuif `WEEK` niet. Een ding met `win` is niet te koop; het aantal staat in `S.win`.
+
+## Strafbankje
+
+- `onmogelijk()` in `js/samen.js` keurt alleen dorpen af die echt niet kunnen. Maak je verbeteren sneller of komen er ploegen bij, pas de grens dan mee aan, anders worden eerlijke spelers gestraft.
+- De straf haalt niets weg uit een dorp en verdwijnt zodra iemand een eerlijke versie terugzet.
+- Zet geen namen of gegevens van spelers in de code.
