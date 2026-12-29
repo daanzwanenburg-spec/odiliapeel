@@ -30,4 +30,4 @@ Gebruik voor speltijd altijd `nu()` (tijd van de website, `js/bewaren.js`), nooi
 
 - `onmogelijk()` in `js/samen.js` keurt alleen dorpen af die echt niet kunnen. Maak je verbeteren sneller of komen er ploegen bij, pas de grens dan mee aan, anders worden eerlijke spelers gestraft.
 - De straf haalt niets weg uit een dorp en verdwijnt zodra iemand een eerlijke versie terugzet.
-- Zet geen namen of gegevens van spelers in de code.
+- Zet geen namen of gegevens van spelers in de code. Enige uitzondering: `ANDERS` in `js/samen.js`, voor een naam die de eigenaar wil wijzigen.

@@ -138,7 +138,7 @@ const DOE = {
   binnen: () => wissel('binnen'), buiten: () => wissel('buiten'),
   verbouw() { const k = VERBOUW[S.kamer + 1]; if (!k) return; const r = tekort(k, 'herman'); if (r.length) return meld(mistTekst(r)); betaal(k, 'herman'); S.kamer++; vriend('herman', 2); sluit(); feestje(50); klaar(); naarMidden(); },
   begin() { const nm = $('naam').value.trim(); if (!nm) { $('naam').focus(); $('naamfout').hidden = false; return; } if (laad() && !zeker) { zeker = true; $('begin').textContent = 'Je oude dorp verdwijnt. Toch beginnen?'; return; } maakKopie('wissel'); S = nieuw(nm.slice(0, 16), { h: '#f0c29b', k: HAAR[keuze.haar], s: keuze.stijl, shirt: SHIRT[keuze.shirt] }); start(); toon(['taken']); },
-  verder() { const d = laad(), oudSpel = d && (d.spel || 1) < VERSIE; if (d) d.vorig = d.spel || 1; const k = d ? null : kopieen()[0]; S = d || (k && kopieInfo(k)); if (S) { start(); if (oudSpel) toon(['nieuws', d.vorig]); } else begin(); },
+  verder() { const d = laad(), oudSpel = d && (d.spel || 1) < VERSIE; if (d) d.vorig = d.spel || 1; const k = d ? null : kopieen()[0]; S = d || (k && kopieInfo(k)); if (S) { start(); if (oudSpel && Object.keys(NIEUWS).some((v) => +v > d.vorig)) toon(['nieuws', d.vorig]); } else begin(); },
   terugzet(t) { const k = kopieen().find((e) => e.t === +t), d = k && kopieInfo(k); if (!d) return meld('Deze kopie is niet te openen'); bewaar(); maakKopie('wissel'); S = d; start(); meld('Je dorp is teruggezet'); },
   kies(w, i) { keuze[w] = +i; kiezer(); },
   code() { const t = $('code'); t.value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); t.select(); (navigator.clipboard?.writeText(t.value) || Promise.reject()).then(() => meld('Code gekopieerd'), () => meld('Kopieer de code uit het vak')); },

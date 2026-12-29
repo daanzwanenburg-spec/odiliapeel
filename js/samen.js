@@ -19,8 +19,10 @@ const onmogelijk = (d) => !!d?.straf || klok.echt && ((d?.af || []).includes('wo
 const gekeurd = {};
 async function keur(id, k = '') { return gekeurd[id + k] ??= await online('dorp/' + id).then((t) => { const d = JSON.parse(t); return { straf: onmogelijk(d), aftrek: dubbelSfeer(d?.dingen) }; }); }
 async function eerlijk(v) { if (v.punten < (v.r === 2 ? 2500 : 1000)) return; try { const g = await keur(v.id, '-' + v.punten); v.straf = g.straf; if (v.r !== 2) v.punten = Math.max(0, v.punten - g.aftrek); } catch { } }
+// Namen die de beheerder heeft aangepast: account, oude naam, nieuwe naam. Geldt alleen zolang iemand nog zo heet.
+const ANDERS = [['tgiwQyEVRSddzC0pgXjL1KrEFao2', 'stink spel', 'Grieswald']], anders = (id, naam) => ANDERS.find((e) => e[0] === id && e[1] === naam)?.[2] || naam;
 async function leesLijst() {
-  const l = Object.entries(await online('lijst') || {}).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: v.naam.slice(0, 16), r: v.r, punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, FASE.length - 1), kijk: kijkOk(v.kijk), t: +v.t || 0 }));
+  const l = Object.entries(await online('lijst') || {}).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: anders(id, v.naam.slice(0, 16)), r: v.r, punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, FASE.length - 1), kijk: kijkOk(v.kijk), t: +v.t || 0 }));
   await Promise.all(l.map(eerlijk)); return l.sort((a, b) => !!a.straf - !!b.straf || b.punten - a.punten);
 }
 const mijnAf = () => TAAK.slice(0, S.taak).map((t) => t.id);
@@ -33,7 +35,7 @@ const punten = () => Math.floor(I.bewoners * 10 + I.sfeer - dubbelSfeer(S.dingen
 // Alleen wat een bezoeker nodig heeft, anders past een vol dorp niet in de database
 const slank = ({ k, x, y, r, n, eigen, scheef, gewas, s, d, big, werk }) => ({ k, x, y, r: r || undefined, n, eigen, scheef, gewas: gewas || undefined, s: gewas ? s : undefined, d: gewas ? d : undefined, big, v: werk?.v });
 async function verstuur() {
-  if (!samenAan() || !speelt || bezoek) return; const w = JSON.stringify({ dingen: S.dingen.map(slank), binnen: S.binnen.map(slank), grond: S.grond, schapen: S.schapen.length, kamer: S.kamer, taak: S.taak, af: mijnAf(), straf: S.straf || undefined, kijk: S.kijk }), rij = { naam: S.naam, punten: punten(), r: 2, mensen: I.bewoners, fase: fase(), kijk: S.kijk, t: { '.sv': 'timestamp' } }, k = w + rij.punten + S.naam; if (k === verstuurd) return;
+  if (!samenAan() || !speelt || bezoek) return; if (wie && anders(wie.id, S.naam) !== S.naam) { S.naam = anders(wie.id, S.naam); klaar(); } const w = JSON.stringify({ dingen: S.dingen.map(slank), binnen: S.binnen.map(slank), grond: S.grond, schapen: S.schapen.length, kamer: S.kamer, taak: S.taak, af: mijnAf(), straf: S.straf || undefined, kijk: S.kijk }), rij = { naam: S.naam, punten: punten(), r: 2, mensen: I.bewoners, fase: fase(), kijk: S.kijk, t: { '.sv': 'timestamp' } }, k = w + rij.punten + S.naam; if (k === verstuurd) return;
   try { const u = await aanmelden(); await online('', { method: 'PATCH', body: JSON.stringify({ ['lijst/' + u.id]: rij, ['dorp/' + u.id]: w }) }); verstuurd = k; } catch { }
 }
 // Gegevens van anderen worden eerst nagekeken en opgeschoond
