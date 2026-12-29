@@ -20,7 +20,7 @@ const gekeurd = {};
 async function keur(id, k = '') { return gekeurd[id + k] ??= await online('dorp/' + id).then((t) => { const d = JSON.parse(t); return { straf: onmogelijk(d), aftrek: dubbelSfeer(d?.dingen) }; }); }
 async function eerlijk(v) { if (v.punten < (v.r === 2 ? 2500 : 1000)) return; try { const g = await keur(v.id, '-' + v.punten); v.straf = g.straf; if (v.r !== 2) v.punten = Math.max(0, v.punten - g.aftrek); } catch { } }
 // Namen die de beheerder heeft aangepast: account, oude naam, nieuwe naam. Geldt alleen zolang iemand nog zo heet.
-const ANDERS = [['tgiwQyEVRSddzC0pgXjL1KrEFao2', 'stink spel', 'Grieswald']], anders = (id, naam) => ANDERS.find((e) => e[0] === id && e[1] === naam)?.[2] || naam;
+const ANDERS = [['tgiwQyEVRSddzC0pgXjL1KrEFao2', 'stink spel', 'Grieswald'], ['uITMTJbvJ8QpEKAvcYIUm4Cr5xo2', 'Bartje waar is c', 'Arie Nooijen']], anders = (id, naam) => ANDERS.find((e) => e[0] === id && e[1] === naam)?.[2] || naam;
 async function leesLijst() {
   const l = Object.entries(await online('lijst') || {}).filter(([, v]) => v && typeof v.naam === 'string').map(([id, v]) => ({ id, naam: anders(id, v.naam.slice(0, 16)), r: v.r, punten: heel(v.punten, 0, 1e6), mensen: heel(v.mensen, 0, 9999), fase: heel(v.fase, 0, FASE.length - 1), kijk: kijkOk(v.kijk), t: +v.t || 0 }));
   await Promise.all(l.map(eerlijk)); return l.sort((a, b) => !!a.straf - !!b.straf || b.punten - a.punten);
