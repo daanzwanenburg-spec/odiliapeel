@@ -18,7 +18,7 @@ function tijdHerstel(s) {
   for (const o of s.dingen) { c(o, 't'); c(o, 's'); for (const b of o.big || []) c(b, 's'); if (o.bouw) o.bouw = Math.min(o.bouw, T + (o.duur || GROEI.tijd[(o.n || 1) - 1] * 1000)); }
   for (const k in s.klets) if (s.klets[k] > T) s.klets[k] = 0;
   if (s.feestT > T + 18e4) s.feestT = 0; if (s.evT > T + 9e4) s.evT = T; if (s.orderT > T + 9e4) s.orderT = T; c(s, 'gestart');
-  const dag = dagNr(dagNaam(0)); if (s.dag && dagNr(s.dag.d) > dag) s.dag = null; for (const e of s.schapen) c(e, 's'); if (s.markt?.u > Math.floor(T / 36e5)) s.markt = null; if (s.week?.nr > weekNr()) s.week = null; if (dagNr(s.reeksDag) > dag) { s.reeks = 0; s.reeksDag = ''; }
+  const dag = dagNr(dagNaam(0)); if (s.dag && dagNr(s.dag.d) > dag) s.dag = null; for (const e of s.schapen) c(e, 's'); if (s.kroef?.klaar > T + KROEF.tijd * 1000) s.kroef.klaar = T + KROEF.tijd * 1000; if (s.pan?.klaar > T + BAKTIJD * 1000) s.pan.klaar = T + BAKTIJD * 1000; if (s.markt?.u > Math.floor(T / 36e5)) s.markt = null; if (s.week?.nr > weekNr()) s.week = null; if (dagNr(s.reeksDag) > dag) { s.reeks = 0; s.reeksDag = ''; }
 }
 
 // Welke opdracht is aan de beurt? Gaat op naam (id), zodat opdrachten ertussen of eruit kunnen.
@@ -39,7 +39,7 @@ function herstel(d) {
     for (const o of Array.isArray(d[l]) ? d[l] : []) zet(o); for (const o of Array.isArray(weg[l]) ? weg[l] : []) zet(o, true); s[l] = goed;
   }
   for (const [k, v] of Object.entries({ ...s.mat })) if (!Object.hasOwn(MAT, k) || !Number.isFinite(v)) { delete s.mat[k]; if (v) s.weg.mat[k] = v; } for (const [k, v] of Object.entries(s.weg.mat)) if (Object.hasOwn(MAT, k) && Number.isFinite(v)) { s.mat[k] = (s.mat[k] || 0) + v; delete s.weg.mat[k]; }
-  s.grond = Math.max(0, Math.min(GROND.length, Math.floor(getal(+d.grond, 0)))); s.wol = Math.max(0, Math.floor(getal(d.wol, 0))); s.schapen = (Array.isArray(s.schapen) ? s.schapen : []).filter((e) => e && Number.isFinite(e.s)); s.kunst = (Array.isArray(s.kunst) ? s.kunst : []).filter((e) => e && e.titel);
+  s.grond = Math.max(0, Math.min(GROND.length, Math.floor(getal(+d.grond, 0)))); s.wol = Math.max(0, Math.floor(getal(d.wol, 0))); if (!Number.isFinite(s.kroef?.n + s.kroef?.klaar + s.kroef?.geld)) s.kroef = null; if (!Number.isFinite(s.pan?.klaar + s.pan?.geld) || !Object.hasOwn(SNACK, s.pan.k)) s.pan = null; s.schapen = (Array.isArray(s.schapen) ? s.schapen : []).filter((e) => e && Number.isFinite(e.s)); s.kunst = (Array.isArray(s.kunst) ? s.kunst : []).filter((e) => e && e.titel);
   s.orders = (Array.isArray(s.orders) ? s.orders : []).filter((o) => o && Object.hasOwn(MENSEN, o.w) && Object.hasOwn(MAT, o.k)); if (!Array.isArray(s.dag?.q)) s.dag = null; if (s.ev && !Object.hasOwn(EVENT, s.ev)) s.ev = null;
   s.id = Math.max(1, getal(s.id, 1), ...s.dingen.concat(s.binnen).map((o) => (o.id || 0) + 1)); return s;
 }

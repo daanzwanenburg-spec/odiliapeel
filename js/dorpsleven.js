@@ -12,6 +12,29 @@ function joostBlok(extra) {
   return extra('ster', 'Thuiswedstrijd', rust2('wedstrijd', 6e5) > 0 ? `De benen zijn nog zwaar, over ${teller(S.klets.wedstrijd + 6e5, duur(rust2('wedstrijd', 6e5)))}` : 'RKSV Odiliapeel in het groen en wit', 'blad:wedstrijd', 'Spelen', rust2('wedstrijd', 6e5) > 0 ? 'disabled' : '') + extra('eur', 'Rondje van de zaak', `Joost drinkt de helft zelf op. ${S.moed ? 'Het team is er klaar voor!' : 'Geeft de RKSV moed voor de volgende wedstrijd'}`, 'joostrondje', `€ ${geld(20 * rijk())}`, S.moed ? 'disabled' : '');
 }
 
+/* ---------- De Kroef ---------- */
+const fabriek = () => S.dingen.find((o) => o.k === 'kroef'), werkers = (o) => o === fabriek() ? Math.min(I.bewoners - 1, KROEF.banen * niv(o)) : 0; // alleen de eerste fabriek heeft personeel
+const kroefPrijs = (o) => KROEF.prijs + niv(o) - 1, kroefKlaar = () => S.kroef && nu() >= S.kroef.klaar ? S.kroef.geld : 0;
+function kroefInnen() { const e = kroefKlaar(); if (e) S.kroef = null; return e; }
+function kroefBlok(o = fabriek()) {
+  if (!o) return `<p>De fabriek staat er nog niet. Herman bouwt hem voor je.</p><div class="rij">${knop('blad:mens,herman', 'Naar Herman')}</div>`; const a = S.mat.aard || 0, max = KROEF.lading * niv(o), n = Math.min(a, max), K = S.kroef;
+  let h = `<h3>Aan het werk</h3><p><strong>${werkers(o)} inwoners</strong> werken bij De Kroef. Er zijn ${KROEF.banen * niv(o)} banen. Elke werknemer levert je € ${KROEF.loon} per minuut op.</p><h3>Aan de band</h3>`;
+  if (K && !kroefKlaar()) return h + `<p>${geld(K.n)} aardappelen worden gewassen, geschild en toegesproken. Klaar over ${teller(K.klaar, duur(K.klaar - nu()))}, voor € ${geld(K.geld)}.</p>`;
+  if (K) return h + `<p class="uitslag">De lading is klaar!</p><div class="rij">${knop('kroefhaal', `Haal € ${geld(K.geld)} op`)}</div>`;
+  return h + `<div class="regel">${ic('aard')}<span><strong>Aardappelen leveren</strong><small>€ ${kroefPrijs(o)} per stuk, hooguit ${max} per keer. Je hebt er ${geld(a)}</small></span>${knop('kroef', n ? `Lever ${n}` : 'Geen piepers', '', n ? '' : 'disabled')}</div>`;
+}
+
+/* ---------- Snacks van Hennie ---------- */
+const porties = () => Math.max(0, ...S.dingen.filter((o) => o.k === 'friettent').map(niv)), snackOpen = () => Object.keys(SNACK).filter((k) => S.taak >= (SNACK[k].t || 0));
+const snackVanDag = () => { const l = snackOpen(); return l[Math.floor(dagNr(dagNaam(0)) / 864e5) % l.length]; }, snackGeld = (k) => SNACK[k].geld * porties() * (k === snackVanDag() ? 2 : 1);
+const panKlaar = () => S.pan && nu() >= S.pan.klaar ? S.pan.geld : 0; function panInnen() { const e = panKlaar(); if (e) S.pan = null; return e; }
+function snackBlok() {
+  const n = porties(); if (!n) return '<p>Zet eerst de friettent neer, dan gooit Hennie ook snacks in het vet.</p>'; const P = S.pan;
+  if (P && !panKlaar()) return `<h3>Snacks</h3><p>${SNACK[P.k].naam} in het vet! Klaar over ${teller(P.klaar, duur(P.klaar - nu()))}, voor € ${geld(P.geld)}.</p>`;
+  if (P) return `<h3>Snacks</h3><p class="uitslag">${SNACK[P.k].naam} zijn klaar!</p><div class="rij">${knop('panhaal', `Verkoop voor € ${geld(P.geld)}`)}</div>`.replace('Kapsalon zijn', 'De kapsalon is');
+  return `<h3>Snacks <small>${n} ${n === 1 ? 'portie' : 'porties'} tegelijk</small></h3>` + snackOpen().map((k) => { const D = SNACK[k], kan = Object.entries(D.nodig).every(([m, v]) => (S.mat[m] || 0) >= v * n); return `<div class="regel">${ic(D.nodig.boods && !D.nodig.vlees ? 'boods' : 'vlees')}<span><strong>${D.naam}${k === snackVanDag() ? ', snack van de dag!' : ''}</strong><small>${D.z}</small>${kostRij(Object.fromEntries(Object.entries(D.nodig).map(([m, v]) => [m, v * n])))}</span>${knop('bak:' + k, `€ ${geld(snackGeld(k))}`, '', kan ? '' : 'disabled')}</div>`; }).join('');
+}
+
 /* ---------- Atelier ---------- */
 const kunstBuf = {}, kunstPlaat = (a) => kunstBuf[a.v] ||= (() => { // het schilderij zelf, zonder lege rand
   const c = sprite('kunst', String(a.v)).c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 90) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -44,6 +67,10 @@ function tikSchaap(p) {
 }
 
 const LEVEN_DOE = {
+  bak(k) { const n = porties(); if (!n || S.pan || !snackOpen().includes(k)) return; const l = Object.entries(SNACK[k].nodig); if (l.some(([m, v]) => (S.mat[m] || 0) < v * n)) return; for (const [m, v] of l) S.mat[m] -= v * n; S.pan = { k, klaar: nu() + BAKTIJD * 1000, geld: snackGeld(k) }; tel('snack'); vriend('hennie', 2); meld(kiesUit(['Hennie: “In het vet!” De rij juicht.', 'Hennie heeft er stiekem al eentje op.', 'De hele straat ruikt nu naar vrijdag.'])); klaar(); },
+  panhaal() { const e = panInnen(); if (!e) return; S.eur += e; feestje(40); meld(`Uitverkocht! Hennie geeft je € ${geld(e)}. En een servetje.`); klaar(); },
+  kroef() { const o = fabriek(), n = o ? Math.min(S.mat.aard || 0, KROEF.lading * niv(o)) : 0; if (!n || S.kroef) return; S.mat.aard -= n; S.kroef = { n, klaar: nu() + KROEF.tijd * 1000, geld: n * kroefPrijs(o) }; tel('kroef', n); tel('verkoop:aard', n); vriend('kroef', 2); meld(`${n} piepers op de band. ${kiesUit(['Eentje rolde weg. Die is nu van Joep.', 'De sirene gaat. Pauze!', 'William zwaait ze uit.'])}`); klaar(); },
+  kroefhaal() { const e = kroefInnen(); if (!e) return; S.eur += e; feestje(40); meld(`De Kroef betaalt € ${geld(e)}. En je krijgt een haarnetje.`); klaar(); },
   grond() { const p = GROND[S.grond]; if (!p) return; if (S.eur < p) return meld(`William wil € ${geld(p)} zien. In het echt.`); S.eur -= p; S.grond++; tel('grond'); vriend('william', 3); sluit(); maakVrij(); naarMidden(); feestje(90); klaar(); meld(`William verzet de paaltjes. Je grond is nu ${veld()} bij ${veld()}.`); },
   joostrondje() { const p = 20 * rijk(); if (S.moed) return; if (S.eur < p) return meld('Joost: “Zonder centen schenk ik alleen kraanwater.”'); S.eur -= p; S.moed = true; tel('joostrondje'); vriend('joost', 2); for (const e of poppen) if (!e.varken && !e.kab && !e.schaap && Math.random() < .5) zeg(e, kiesUit(['Proost!', 'Eentje kan nog wel!', 'Hup RKSV!', 'Groen en wit!'])); meld(kiesUit(['Tien bestelde biertjes, vijf aangekomen. Joost weet van niks.', 'Joost heeft voorgeproefd. Grondig.', 'Proost! Joost had er toevallig al vijf op.'])); klaar(); },
   wedstrijd(t) {
