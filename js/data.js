@@ -1,5 +1,5 @@
 // Verhoog dit getal bij elke update, en ook de ?v= in index.html. Lees eerst CLAUDE.md.
-const VERSIE = 11;
+const VERSIE = 12;
 // Andere sleutel voor een gebouw of meubel? Zet hier 'oud': 'nieuw'.
 const HERNOEMD = {};
 // Alle spelgegevens: mensen, spullen, opdrachten. Teksten en prijzen pas je hier aan.
@@ -326,6 +326,7 @@ const STREEK = {
 };
 // Per versie wat er nieuw is; spelers zien alles sinds hun vorige bezoek
 const NIEUWS = {
+  12: ['<strong>Verbeteren lukt weer altijd:</strong> tik één keer voor het geld en nog een keer om het gebouw te openen. Ook bij de brouwerij en het vliegveldje.'],
   11: ['<strong>De Kroef:</strong> de aardappelfabriek van Odiliapeel! Bouw hem bij Herman. Je inwoners gaan er werken en je piepers brengen er het meeste op.', '<strong>Snacks bij Hennie:</strong> frikandellen, kroketten, bitterballen en meer. De snack van de dag betaalt dubbel.'],
   8: ['<strong>Het strafbankje:</strong> Tieneke controleert de ranglijst. Een dorp dat niet kan kloppen, doet niet meer mee voor de punten en de bekers.', '<strong>Eerlijkere weekstrijd:</strong> vanaf de volgende oogstweek tellen per 45 seconden hooguit 50 akkers mee.'],
   3: ['<strong>Hoofdstuk 2:</strong> 30 nieuwe opdrachten, op weg naar Odiliapeel City.', '<strong>Verbeteren:</strong> laat gebouwen groeien tot niveau 5, met verdiepingen en meer inkomsten.', '<strong>Elke dag drie dagopdrachten.</strong> Meer dagen achter elkaar geeft meer beloning.', '<strong>Nieuwe gezichten:</strong> Ton van de Coop, Marijn, de Knoeris Hoeve, Poetje en Bart Jans.'],

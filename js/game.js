@@ -43,6 +43,8 @@ function groeiKost(o) { const D = DING[o.k], n = niv(o); if (!D.groei || o.eigen
 function telVak(g, op) { const t = Math.floor(nu() / 45e3); if (S.vak?.t !== t) S.vak = { t, n: 0 }; if (S.vak.n++ < 50) tel('strijd:' + g, op); }
 function werkAf() { let t = 0; for (const o of S.dingen) if (o.bouw && nu() >= o.bouw) { const h = Math.floor(huur(o)); S.eur += h; if (DING[o.k].huur) o.t = nu(); o.n = Math.min(5, niv(o) + 1); delete o.bouw; delete o.duur; delete o.op; t++; if (scene === 'buiten') zweef(o, 'Niveau ' + o.n); meld(`${DING[o.k].naam} is nu niveau ${o.n}!`); } if (t) { feestje(60); klaar(); } }
 const huur = (o) => { const D = DING[o.k]; return !D.huur || o.eigen || o.mist || !o.t ? 0 : Math.max(0, Math.min(60, (nu() - o.t) / 6e4)) * perMin(o) * I.bonus; };
+// Een tik pakt het geld alleen als er minstens 20 seconden niets is opgehaald. Anders open je een goed verdienend gebouw nooit.
+const kasVol = (o) => huur(o) >= 5 && nu() - o.t >= 2e4;
 const kasHuur = () => S.dingen.reduce((a, o) => a + huur(o), 0) + kroefKlaar() + panKlaar();
 const rijp = (o) => o.gewas && nu() >= o.s + o.d;
 const plantTijd = (k) => GEWAS[k].tijd * 1000 / (I.putten ? 2 : 1);
@@ -320,7 +322,7 @@ function frame(tm) {
   }
   // tekens boven gebouwen en namen
   const zw = rust.matches ? 0 : Math.sin(t * 3) * 2;
-  if (!modus && !bezoek) for (const o of lijst()) { const [w, d] = maat(o), D = DING[o.k], k = o.bouw ? 'hamer' : o.k === 'akker' ? (rijp(o) ? o.gewas : '') : D.wonen && !o.eigen && o.mist ? o.mist : D.huur && huur(o) >= 5 ? 'eur' : o.big?.some(bigRijp) ? 'vlees' : ''; if (k && speelt) { const [x, y] = iso(o.x + w / 2, o.y + d / 2, hoog(o) * .9); bubbel(x, y - 12 + zw, k); } }
+  if (!modus && !bezoek) for (const o of lijst()) { const [w, d] = maat(o), D = DING[o.k], k = o.bouw ? 'hamer' : o.k === 'akker' ? (rijp(o) ? o.gewas : '') : D.wonen && !o.eigen && o.mist ? o.mist : D.huur && kasVol(o) ? 'eur' : o.big?.some(bigRijp) ? 'vlees' : ''; if (k && speelt) { const [x, y] = iso(o.x + w / 2, o.y + d / 2, hoog(o) * .9); bubbel(x, y - 12 + zw, k); } }
   for (const p of poppen.concat(ik && speelt ? [ik] : [])) { const [x, y] = iso(p.x + .5, p.y + .5); if (p.w || p.naam) { const nm = p.naam || MENSEN[p.w].kort; q.font = '800 9px Nunito,sans-serif'; q.textAlign = 'center'; q.lineWidth = 3; q.strokeStyle = '#17352b'; q.lineJoin = 'round'; q.strokeText(nm, x, y + 12); q.fillStyle = '#fff'; q.fillText(nm, x, y + 12); } }
   for (const p of poppen) if (p.zt > tm) { const [x, y] = iso(p.x + .5, p.y + .5); ballon(x, y - 38, p.zegt); }
   if (modus) { const D = DING[modus.k], [w, d] = modus.r % 2 ? [D.d, D.w] : [D.w, D.d]; g = q; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = .8; lijn([x, y, 0], [x + 1, y, 0]); lijn([x, y, 0], [x, y + 1, 0]); }
@@ -363,7 +365,7 @@ function tikOp(sx, sy, soort) {
   const o = lijst().filter((e) => !DING[e.k].grond && !DING[e.k].plat && raakt(e, wx, wy)).sort((a, b) => { const m = (e) => { const [w, d] = maat(e); return e.x + e.y + (w + d) / 2; }; return m(b) - m(a); })[0];
   if (bezoek) { if (p) zeg(p, p.naam ? kiesUit(['Welkom! Schoenen uit.', 'Ge komt toch niks lenen?', 'Niet aankomen, hè!', 'Mooier dan bij jou, hè?']) : p.varken ? 'Knor!' : p.kab ? '...' : p.schaap ? 'Bèèèh!' : roep(p)); else if (tx >= 0 && ty >= 0 && tx < n && ty < n) route(ik, tx, ty); return; }
   if (p && !(o && rijp(o))) { if (p.w) toon(['mens', p.w, Math.floor(Math.random() * 5)]); else if (p.varken || p.kab) vangVarken(p); else if (p.schaap) tikSchaap(p); else zeg(p, roep(p)); return; }
-  if (o) { if (o.k === 'akker') { if (rijp(o)) DOE.oogst(o.id); else toon(['akker', o.id]); return; } if (!o.bouw && huur(o) >= 5) { const h = Math.floor(huur(o)); S.eur += h; o.t = nu(); zweef(o, '+ € ' + h); klaar(); return; } return toon(o.eigen ? ['eigen'] : o.k === 'stal' ? ['stal', o.id] : o.k === 'tent' ? ['tent', o.id] : ['ding', o.id]); }
+  if (o) { if (o.k === 'akker') { if (rijp(o)) DOE.oogst(o.id); else toon(['akker', o.id]); return; } if (!o.bouw && kasVol(o)) { const h = Math.floor(huur(o)); S.eur += h; o.t = nu(); zweef(o, '+ € ' + h); klaar(); return; } return toon(o.eigen ? ['eigen'] : o.k === 'stal' ? ['stal', o.id] : o.k === 'tent' ? ['tent', o.id] : ['ding', o.id]); }
   if (tx < 0 || ty < 0 || tx >= n || ty >= n) return sluit(); if (blad) return sluit();
   const pv = pave[ty * n + tx], al = Math.round(ik.x) === tx && Math.round(ik.y) === ty; if (pv && al) return toon(['ding', pv.id]); route(ik, tx, ty);
 }
